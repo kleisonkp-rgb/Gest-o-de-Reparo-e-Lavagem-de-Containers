@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATR Logística — Reparo e Lavagem de Containers</title>
+  <link rel="icon" type="image/png" href="Logo.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- jsPDF & AutoTable -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Tesseract.js (OCR local no navegador) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f1f5f9; }
+    .sidebar-transition { transition: width 0.2s ease, transform 0.2s ease; }
+    .nav-active { background: #263298; color: #ffffff; }
+    .nav-item:hover:not(.nav-active) { background: rgba(255,255,255,0.08); }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 0.72rem; font-weight: 600; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- TELA DE LOGIN OFICIAL -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="h-1.5 w-full bg-[#263298]"></div>
+      <div class="px-6 pt-7 pb-5 text-center border-b border-slate-100 bg-white">
+        <img src="Logo.png" alt="ATR Logística"
+          onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');"
+          class="h-16 w-auto max-w-[260px] object-contain mx-auto" />
+        <div id="login-logo-fallback" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#263298] text-white font-extrabold tracking-wide text-lg">
+          <span class="text-[#EE2026] bg-white px-1.5 rounded">ATR</span>
+          <span>LOGÍSTICA</span>
+        </div>
+        <p class="text-xs font-medium text-slate-500 mt-3">Gestão de Reparo e Lavagem de Containers</p>
+      </div>
+
+      <div class="p-6">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">E-mail</label>
+            <input id="login-email" type="text" required autocomplete="username" placeholder="Digite sua matrícula"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#263298] focus:border-[#263298] outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Senha</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#263298] focus:border-[#263298] outline-none" />
+          </div>
+          <button id="login-submit-btn" type="submit"
+            class="w-full py-2.5 bg-[#263298] hover:bg-[#1e277a] disabled:bg-slate-400 text-white font-semibold rounded-lg text-sm transition">
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR RECOLHÍVEL -->
+    <aside id="sidebar"
+      class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-950 text-slate-200 flex flex-col -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="h-16 px-3 flex items-center justify-between border-b border-slate-800 gap-2">
+        <div class="flex items-center gap-2 overflow-hidden min-w-0">
+          <div class="sidebar-label bg-white rounded-lg px-2 py-1 flex items-center justify-center shrink-0">
+            <img src="Logo.png" alt="ATR Logística"
+              onerror="this.style.display='none'; document.getElementById('sb-logo-fallback').classList.remove('hidden');"
+              class="h-7 w-auto max-w-[148px] object-contain" />
+            <span id="sb-logo-fallback" class="hidden text-xs font-extrabold text-[#263298] px-1">ATR LOGÍSTICA</span>
+          </div>
+          <div class="sidebar-mini hidden w-9 h-9 rounded-lg bg-[#263298] border border-white/20 flex items-center justify-center font-extrabold text-xs text-white shrink-0">
+            ATR
+          </div>
+        </div>
+        <button onclick="toggleDesktopSidebar()" title="Recolher menu"
+          class="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-3 border-t border-slate-800">
+        <div class="flex items-center gap-2.5 px-2 py-2">
+          <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#263298] text-white text-xs font-bold flex items-center justify-center shrink-0">AT</div>
+          <div class="sidebar-label min-w-0 flex-1">
+            <div id="user-name" class="text-xs font-semibold text-white truncate"></div>
+            <div id="user-role-label" class="text-[11px] text-slate-400 truncate"></div>
+          </div>
+        </div>
+        <button onclick="logout()"
+          class="mt-1 w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-300 hover:bg-red-950/60 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/>
+          </svg>
+          <span class="sidebar-label">Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <h2 id="page-title" class="text-base lg:text-lg font-bold text-slate-900">Painel KPIs</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-sync" onclick="syncFromSharePoint(true)" title="Sincronizar dados com SharePoint"
+            class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span class="hidden sm:inline">Atualizar</span>
+          </button>
+          <span id="storage-badge" class="badge bg-amber-50 text-amber-700">Modo Offline</span>
+          <span id="header-process-badge" class="badge bg-blue-50 text-blue-700"></span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- 1. PAINEL KPIs -->
+        <section id="view-kpi" class="view-section hidden space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Atalho</label>
+              <div class="flex rounded-lg border border-slate-300 overflow-hidden text-xs font-medium">
+                <button onclick="setKpiShortcut('day')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50" data-sc="day">Hoje</button>
+                <button onclick="setKpiShortcut('week')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="week">7 dias</button>
+                <button onclick="setKpiShortcut('month')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="month">Mês</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Início</label>
+              <input id="kpi-start" type="date" onchange="renderKpiView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Fim</label>
+              <input id="kpi-end" type="date" onchange="renderKpiView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm" />
+            </div>
+            <div id="kpi-process-wrap" class="hidden">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Processo</label>
+              <select id="kpi-process" onchange="renderKpiView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white">
+                <option value="ALL">Consolidado (Todos)</option>
+                <option value="BM Reparos">BM Reparos</option>
+                <option value="Oliveira Reparos">Oliveira Reparos</option>
+                <option value="Lavagem ATR">Lavagem ATR</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Armador</label>
+              <select id="kpi-armador" onchange="renderKpiView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white">
+                <option value="ALL">Todos os Armadores</option>
+                <option value="CMA CGM">CMA CGM</option>
+                <option value="LOG-IN">LOG-IN</option>
+                <option value="NORCOAST">NORCOAST</option>
+                <option value="MAERSK">MAERSK</option>
+                <option value="COSCO">COSCO</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="kpi-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Realizado x Meta do Período</h3>
+              <div class="h-64"><canvas id="chart-meta"></canvas></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Por Classificação</h3>
+              <div class="h-64"><canvas id="chart-class"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Produtividade por Armador e Classificação</h3>
+              <div class="h-64"><canvas id="chart-armador-class"></canvas></div>
+            </div>
+            <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Matriz Armador × Classificação (Aprovados)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-slate-500 border-b border-slate-200 uppercase">
+                    <tr>
+                      <th class="py-2">Armador</th>
+                      <th class="py-2 text-right">Alimento</th>
+                      <th class="py-2 text-right">Eletrônico</th>
+                      <th class="py-2 text-right">Carga Geral</th>
+                      <th class="py-2 text-right">Total</th>
+                      <th class="py-2 text-right">%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kpi-armador-class-table" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Ranking de Ofensores</h3>
+              <div id="kpi-ofensores-list" class="space-y-2.5 text-sm"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Desempenho por Processo</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-slate-500 border-b border-slate-200 uppercase">
+                    <tr>
+                      <th class="py-2">Processo</th>
+                      <th class="py-2 text-right">Aprovados</th>
+                      <th class="py-2 text-right">Meta/Dia</th>
+                      <th class="py-2 text-right">Ating.</th>
+                      <th class="py-2 text-right">Devol.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kpi-process-table" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. REPARADORA / LAVAGEM -->
+        <section id="view-apontamento" class="view-section hidden space-y-5">
+          <div id="signal-bar" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-blue-950">Finalizou todas as unidades posicionadas?</h3>
+              <p class="text-xs text-blue-800">Sinalize para liberar a fila de conferência na Vistoria ATR.</p>
+            </div>
+            <button onclick="signalBatchReady()"
+              class="px-4 py-2 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg transition">
+              Sinalizar Lote para Vistoria ATR
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-4">Novo Registro de Container</h3>
+              <form id="apontamento-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto da Numeração (OCR Local) *</label>
+                  <div class="flex items-center gap-2">
+                    <label class="flex-1 cursor-pointer border-2 border-dashed border-slate-300 hover:border-[#263298] rounded-lg p-3 text-center text-xs text-slate-600 transition">
+                      <input id="foto-num-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNumPhoto(event)" />
+                      <span id="foto-num-label">Tirar foto ou selecionar imagem</span>
+                    </label>
+                    <button type="button" id="btn-ocr" onclick="runOCR()" disabled
+                      class="px-3 py-3 bg-slate-900 disabled:bg-slate-300 text-white text-xs font-semibold rounded-lg">
+                      Ler OCR
+                    </button>
+                  </div>
+                  <div id="ocr-status" class="text-[11px] text-slate-500 mt-1"></div>
+                  <img id="foto-num-preview" class="hidden mt-2 h-28 w-full object-cover rounded-lg border border-slate-200" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Número do Container *</label>
+                  <input id="inp-container" type="text" maxlength="11" required placeholder="EX: MSCU1234567"
+                    oninput="onContainerInput()"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono uppercase tracking-wider focus:ring-2 focus:ring-[#263298] outline-none" />
+                  <div id="iso-feedback" class="text-xs mt-1"></div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Armador *</label>
+                  <select id="inp-armador" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#263298] outline-none">
+                    <option value="">Selecione o armador...</option>
+                    <option value="CMA CGM">CMA CGM</option>
+                    <option value="LOG-IN">LOG-IN</option>
+                    <option value="NORCOAST">NORCOAST</option>
+                    <option value="MAERSK">MAERSK</option>
+                    <option value="COSCO">COSCO</option>
+                  </select>
+                </div>
+
+                <div id="apont-process-wrap" class="hidden">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Processo / Executor</label>
+                  <select id="inp-processo" onchange="onContainerInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                    <option value="BM Reparos">BM Reparos</option>
+                    <option value="Oliveira Reparos">Oliveira Reparos</option>
+                    <option value="Lavagem ATR">Lavagem ATR</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tipo *</label>
+                    <select id="inp-tipo" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                      <option value="40HC">40HC</option>
+                      <option value="40DC">40DC</option>
+                      <option value="20DC">20DC</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Classificação *</label>
+                    <select id="inp-classificacao" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                      <option value="Padrão Alimento">Padrão Alimento</option>
+                      <option value="Padrão Eletrônico">Padrão Eletrônico</option>
+                      <option value="Carga Geral">Carga Geral</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Descrição do Serviço / Observações</label>
+                  <textarea id="inp-obs" rows="2" placeholder="Opcional"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#263298]"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto do Serviço (Opcional)</label>
+                  <input id="foto-serv-input" type="file" accept="image/*" capture="environment" onchange="handleServPhoto(event)"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:font-semibold" />
+                </div>
+
+                <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-lg space-y-2.5">
+                  <label class="flex items-center gap-2 text-xs font-semibold text-amber-950 cursor-pointer">
+                    <input id="chk-ofensor" type="checkbox" onchange="toggleOfensorFields()" class="rounded text-amber-600" />
+                    Houve ofensor de produtividade?
+                  </label>
+                  <div id="ofensor-fields" class="hidden space-y-2.5">
+                    <select id="inp-ofensor" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm bg-white"></select>
+                    <div class="grid grid-cols-3 gap-2">
+                      <div class="col-span-2">
+                        <input id="inp-ofensor-motivo" type="text" placeholder="Motivo / detalhamento curto"
+                          class="w-full px-3 py-2 border border-amber-300 rounded-lg text-xs bg-white" />
+                      </div>
+                      <div>
+                        <input id="inp-ofensor-qtd" type="number" min="1" value="1" title="Containers impactados"
+                          class="w-full px-3 py-2 border border-amber-300 rounded-lg text-xs bg-white" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button id="btn-submit-apont" type="submit"
+                  class="w-full py-2.5 bg-[#263298] hover:bg-[#1e277a] disabled:bg-slate-400 text-white font-semibold rounded-lg text-sm transition">
+                  Registrar Concluído
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Registros Recentes</h3>
+                <input id="search-apont" type="text" oninput="renderApontamentoList()" placeholder="Buscar container ou armador..."
+                  class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-52" />
+              </div>
+              <div id="apontamento-list" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. VISTORIA ATR -->
+        <section id="view-vistoria" class="view-section hidden space-y-5">
+          <div id="vistoria-signals" class="space-y-2"></div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="vist-filter-processo" onchange="renderVistoriaView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                <option value="ALL">Todos os Processos</option>
+                <option value="BM Reparos">BM Reparos</option>
+                <option value="Oliveira Reparos">Oliveira Reparos</option>
+                <option value="Lavagem ATR">Lavagem ATR</option>
+              </select>
+              <select id="vist-filter-armador" onchange="renderVistoriaView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                <option value="ALL">Todos os Armadores</option>
+                <option value="CMA CGM">CMA CGM</option>
+                <option value="LOG-IN">LOG-IN</option>
+                <option value="NORCOAST">NORCOAST</option>
+                <option value="MAERSK">MAERSK</option>
+                <option value="COSCO">COSCO</option>
+              </select>
+              <select id="vist-filter-status" onchange="renderVistoriaView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                <option value="Concluído">Pendentes de Vistoria / Aprovação</option>
+                <option value="Devolvido">Devolvidos</option>
+                <option value="Aprovado">Aprovados</option>
+                <option value="ALL">Todos</option>
+              </select>
+            </div>
+            <input id="vist-search" type="text" oninput="renderVistoriaView()" placeholder="Filtrar número..."
+              class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-48" />
+          </div>
+
+          <div id="vistoria-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 4. BAIXA MANUAL -->
+        <section id="view-baixa" class="view-section hidden space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button onclick="setBaixaTab('Aprovado')" id="tab-baixa-pend"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#263298] text-white">Pendentes de Baixa</button>
+              <button onclick="setBaixaTab('Baixado')" id="tab-baixa-done"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Histórico Baixados</button>
+            </div>
+            <input id="baixa-search" type="text" oninput="renderBaixaView()" placeholder="Buscar container ou armador..."
+              class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-52" />
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3">Container</th>
+                    <th class="px-4 py-3">Armador</th>
+                    <th class="px-4 py-3">Tipo</th>
+                    <th class="px-4 py-3">Classificação</th>
+                    <th class="px-4 py-3">Processo / Serviço</th>
+                    <th class="px-4 py-3">Data Conclusão</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="baixa-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. RELATÓRIOS -->
+        <section id="view-relatorios" class="view-section hidden space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end justify-between gap-3">
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Início</label>
+                <input id="rel-start" type="date" onchange="renderRelatoriosView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Fim</label>
+                <input id="rel-end" type="date" onchange="renderRelatoriosView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div id="rel-process-wrap" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Processo</label>
+                <select id="rel-process" onchange="renderRelatoriosView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="ALL">Consolidado (Todos)</option>
+                  <option value="BM Reparos">BM Reparos</option>
+                  <option value="Oliveira Reparos">Oliveira Reparos</option>
+                  <option value="Lavagem ATR">Lavagem ATR</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Armador</label>
+                <select id="rel-armador" onchange="renderRelatoriosView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="ALL">Todos</option>
+                  <option value="CMA CGM">CMA CGM</option>
+                  <option value="LOG-IN">LOG-IN</option>
+                  <option value="NORCOAST">NORCOAST</option>
+                  <option value="MAERSK">MAERSK</option>
+                  <option value="COSCO">COSCO</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg">
+                Exportar Excel (.xlsx)
+              </button>
+              <button onclick="exportPDF()" class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-lg">
+                Exportar PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3">Data/Hora</th>
+                    <th class="px-4 py-3">Container</th>
+                    <th class="px-4 py-3">Armador</th>
+                    <th class="px-4 py-3">Tipo</th>
+                    <th class="px-4 py-3">Classificação</th>
+                    <th class="px-4 py-3">Processo</th>
+                    <th class="px-4 py-3">Responsável</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Ofensor</th>
+                  </tr>
+                </thead>
+                <tbody id="rel-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PAINEL MASTER -->
+        <section id="view-master" class="view-section hidden space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-4">Metas por Processo</h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">BM Reparos (dia)</label>
+                <input id="meta-bm" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Oliveira Reparos (dia)</label>
+                <input id="meta-oliveira" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lavagem ATR (dia)</label>
+                <input id="meta-lavagem" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Consolidado Mensal</label>
+                <input id="meta-mensal" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+            <button onclick="saveMetas()" class="mt-4 px-4 py-2 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
+              Salvar Metas
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-slate-900">Usuários e Permissões</h3>
+              <button onclick="openUserModal()" class="px-3.5 py-1.5 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
+                + Novo Usuário
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2.5">Nome</th>
+                    <th class="px-3 py-2.5">Matrícula / E-mail</th>
+                    <th class="px-3 py-2.5">Perfil</th>
+                    <th class="px-3 py-2.5">Status</th>
+                    <th class="px-3 py-2.5 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="master-users-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Lista de Ofensores</h3>
+            <div class="flex gap-2 mb-3">
+              <input id="new-ofensor-input" type="text" placeholder="Adicionar novo ofensor..."
+                class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              <button onclick="addOfensorOption()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg">Adicionar</button>
+            </div>
+            <div id="master-ofensores-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL VISTORIA ATR (Aprovar / Devolver) -->
+  <div id="modal-vistoria-action" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="mv-title" class="text-sm font-bold text-slate-900"></h3>
+        <button onclick="closeModal('modal-vistoria-action')" class="text-slate-400 hover:text-slate-600">×</button>
+      </div>
+      <div id="mv-container-info" class="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200"></div>
+      <div>
+        <label id="mv-obs-label" class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+        <textarea id="mv-obs" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Foto da Vistoria (Opcional)</label>
+        <input id="mv-photo" type="file" accept="image/*" capture="environment" onchange="handleVistoriaPhoto(event)" class="text-xs" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-vistoria-action')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancelar</button>
+        <button id="mv-confirm-btn" onclick="confirmVistoriaAction()" class="px-4 py-2 text-white text-xs font-semibold rounded-lg">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL USUÁRIO -->
+  <div id="modal-user" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="mu-title" class="text-sm font-bold text-slate-900">Usuário</h3>
+        <button onclick="closeModal('modal-user')" class="text-slate-400 hover:text-slate-600">×</button>
+      </div>
+      <form id="user-form" class="space-y-3">
+        <input type="hidden" id="mu-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nome *</label>
+          <input id="mu-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail / Matrícula *</label>
+          <input id="mu-email" type="text" required placeholder="Ex: 17330" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Senha *</label>
+          <input id="mu-password" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Perfil *</label>
+          <select id="mu-role" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="bm">BM Reparos</option>
+            <option value="oliveira">Oliveira Reparos</option>
+            <option value="lavagem">Lavagem (ATR)</option>
+            <option value="vistoriador">Vistoriador (ATR)</option>
+            <option value="auxiliar">Auxiliares ATR (Baixa)</option>
+            <option value="master">ATR Gestão (Master)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 bg-[#263298] text-white text-xs font-semibold rounded-lg">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAR FOTO -->
+  <div id="modal-photo" onclick="closeModal('modal-photo')" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-4">
+    <img id="modal-photo-img" class="max-h-[85vh] max-w-full rounded-xl shadow-2xl" />
+  </div>
+
+<script>
+/* ============================================================================
+   CONEXÃO POWER AUTOMATE -> SHAREPOINT (PRODUÇÃO)
+============================================================================ */
+const POWER_AUTOMATE_CONFIG = {
+  loadUrl:  "https://default5129925cc02340029dcc9033b7e228.33.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/1145e4f138474c9b9464e03482ada3c6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ak8gjMWS4IiQWQddYDhE7Sn-_6lVdWozd2Svg3l8umE",
+  writeUrl: "https://default5129925cc02340029dcc9033b7e228.33.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/481750fbf05f41ba9d486dc58b7cf8ef/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Eq8Aemt31yELhX9lK7t5VNS0ZvF8h3g4aipdUgVCKSU",
+  apiKey:   "ATR-SECRET-2026",
+  autoSyncSeconds: 60
+};
+
+const ARMADORES = ["CMA CGM", "LOG-IN", "NORCOAST", "MAERSK", "COSCO"];
+const CLASSIFICACOES = ["Padrão Alimento", "Padrão Eletrônico", "Carga Geral"];
+
+const ROLE_META = {
+  master:      { label: "ATR Gestão (Master)", process: "ALL" },
+  bm:          { label: "BM Reparos",          process: "BM Reparos" },
+  oliveira:    { label: "Oliveira Reparos",    process: "Oliveira Reparos" },
+  lavagem:     { label: "Lavagem ATR",         process: "Lavagem ATR" },
+  vistoriador: { label: "Vistoriador ATR",     process: "ALL" },
+  auxiliar:    { label: "Auxiliares ATR",      process: "ALL" }
+};
+
+const DEFAULT_CONFIG = {
+  metas: { "BM Reparos": 40, "Oliveira Reparos": 60, "Lavagem ATR": 50, mensal: 3150 },
+  ofensores: [
+    "Falta de material",
+    "Falta de equipe",
+    "Container danificado além do previsto",
+    "Chuva",
+    "Equipamento parado",
+    "Aguardando aprovação",
+    "Outros"
+  ]
+};
+
+const FALLBACK_LOCAL_USERS = [
+  { id: "u-master", name: "Gestão ATR (Master)", email: "master@atr.com", password: "123", role: "master", active: true }
+];
+
+const LS_KEY = "atr_containers_prod_v1";
+const isSharePointMode = () => Boolean(POWER_AUTOMATE_CONFIG.loadUrl && POWER_AUTOMATE_CONFIG.writeUrl);
+
+let state = { users: [], records: [], signals: [], config: structuredClone(DEFAULT_CONFIG) };
+let currentUser = null;
+let currentView = "kpi";
+let baixaTab = "Aprovado";
+let pendingPhotoNum = null;
+let pendingPhotoServ = null;
+let pendingVistoriaPhoto = null;
+let vistoriaActionCtx = null;
+let syncTimer = null;
+let charts = { meta: null, cls: null, armadorCls: null };
+
+/* ======================== CAMADA POWER AUTOMATE / SHAREPOINT ======================== */
+function todayISO() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function spVal(v) {
+  if (v && typeof v === "object" && "Value" in v) return v.Value;
+  return v ?? "";
+}
+
+function stripBase64Header(dataUrl) {
+  if (!dataUrl || !dataUrl.startsWith("data:")) return "";
+  return dataUrl.split(",")[1] || "";
+}
+
+async function callPowerAutomate(url, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: JSON.stringify({
+      apiKey: POWER_AUTOMATE_CONFIG.apiKey,
+      actor: currentUser ? { id: currentUser.id, name: currentUser.name, role: currentUser.role, process: ROLE_META[currentUser.role].process } : null,
+      ...payload
+    })
+  });
+  if (!res.ok) throw new Error(`Falha Power Automate (HTTP ${res.status})`);
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : { ok: true };
+}
+
+function normalizeSharePointPayload(data) {
+  if (Array.isArray(data.users) && data.users.length) {
+    state.users = data.users.map(u => ({
+      spItemId: u.ID || u.spItemId || null,
+      id: u.UserId || u.id || `u_${u.ID}`,
+      name: u.Title || u.name || "",
+      email: String(u.Email ?? u.email ?? "").trim().toLowerCase(),
+      password: String(u.Senha ?? u.password ?? "").trim(),
+      role: spVal(u.Perfil) || u.role || "bm",
+      active: u.Ativo !== undefined ? Boolean(u.Ativo) : Boolean(u.active ?? true)
+    }));
+  }
+
+  if (Array.isArray(data.records)) {
+    state.records = data.records.map(r => {
+      const createdAt = r.DataRegistro || r.createdAt || r.Created || "";
+      return {
+        spItemId: r.ID || r.spItemId || null,
+        id: r.RecordId || r.id || `rec_${r.ID}`,
+        container: (r.Title || r.container || "").toUpperCase(),
+        armador: spVal(r.Armador) || r.armador || "Não informado",
+        tipo: spVal(r.Tipo) || r.tipo || "40HC",
+        classificacao: spVal(r.Classificacao) || r.classificacao || "Carga Geral",
+        processo: spVal(r.Processo) || r.processo || "BM Reparos",
+        servico: spVal(r.Servico) || r.servico || "Reparo",
+        status: spVal(r.Status) || r.status || "Concluído",
+        obs: r.Observacoes ?? r.obs ?? "",
+        ofensor: r.Ofensor ?? r.ofensor ?? "",
+        ofensorMotivo: r.OfensorMotivo ?? r.ofensorMotivo ?? "",
+        ofensorQtd: Number(r.OfensorQtd ?? r.ofensorQtd ?? 0),
+        createdBy: r.Responsavel || r.createdBy || "",
+        createdAt,
+        date: r.DataDia || r.date || (createdAt ? createdAt.slice(0, 10) : todayISO()),
+        aprovador: r.Aprovador || r.aprovador || "",
+        aprovadoAt: r.DataAprovacao || r.aprovadoAt || "",
+        vistoriaObs: r.VistoriaObs || r.vistoriaObs || "",
+        devolvidoPor: r.DevolvidoPor || r.devolvidoPor || "",
+        devolvidoAt: r.DataDevolucao || r.devolvidoAt || "",
+        devolucaoMotivo: r.DevolucaoMotivo || r.devolucaoMotivo || "",
+        baixadoPor: r.BaixadoPor || r.baixadoPor || "",
+        baixadoAt: r.DataBaixa || r.baixadoAt || "",
+        photoNum: r.UrlFotoNum || r.photoNum || "",
+        photoServ: r.UrlFotoServ || r.photoServ || "",
+        photoVistoria: r.UrlFotoVistoria || r.photoVistoria || ""
+      };
+    }).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  }
+
+  if (Array.isArray(data.metas) && data.metas.length) {
+    const metas = structuredClone(DEFAULT_CONFIG.metas);
+    data.metas.forEach(m => {
+      const title = (m.Title || "").trim();
+      if (title === "BM Reparos") metas["BM Reparos"] = Number(m.MetaDiaria || 40);
+      if (title === "Oliveira Reparos") metas["Oliveira Reparos"] = Number(m.MetaDiaria || 60);
+      if (title === "Lavagem ATR") metas["Lavagem ATR"] = Number(m.MetaDiaria || 50);
+      if (title.toLowerCase().includes("mensal")) metas.mensal = Number(m.MetaMensal || 3150);
+    });
+    state.config.metas = metas;
+  } else if (data.config && data.config.metas) {
+    state.config.metas = data.config.metas;
+  }
+
+  if (Array.isArray(data.ofensores) && data.ofensores.length) {
+    const list = data.ofensores.filter(o => o.Ativo !== false).map(o => o.Title || o).filter(Boolean);
+    if (list.length) state.config.ofensores = list;
+  } else if (data.config && Array.isArray(data.config.ofensores)) {
+    state.config.ofensores = data.config.ofensores;
+  }
+
+  if (Array.isArray(data.signals)) {
+    state.signals = data.signals.map(s => ({
+      spItemId: s.ID || s.spItemId || null,
+      id: s.SignalId || s.id || `sig_${s.ID}`,
+      processo: s.Title || s.processo || "",
+      user: s.Usuario || s.user || "",
+      count: Number(s.Quantidade ?? s.count ?? 0),
+      at: s.DataHora || s.at || s.Created || ""
+    }));
+  }
+}
+
+async function initStore() {
+  if (isSharePointMode()) {
+    document.getElementById("storage-badge").textContent = "SharePoint Online";
+    document.getElementById("storage-badge").className = "badge bg-emerald-50 text-emerald-700";
+    document.getElementById("btn-sync").classList.remove("hidden");
+    await syncFromSharePoint(false);
+  } else {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+    } else {
+      state = { users: structuredClone(FALLBACK_LOCAL_USERS), records: [], signals: [], config: structuredClone(DEFAULT_CONFIG) };
+      persistLocal();
+    }
+  }
+}
+
+async function syncFromSharePoint(showFeedback = false) {
+  if (!isSharePointMode()) return;
+  try {
+    const data = await callPowerAutomate(POWER_AUTOMATE_CONFIG.loadUrl, { action: "loadAll" });
+    normalizeSharePointPayload(data);
+    if (currentUser) refreshCurrentView();
+    if (showFeedback) toast("Dados sincronizados com o SharePoint.", "success");
+  } catch (err) {
+    console.error(err);
+    toast("Erro ao ler dados do SharePoint via Power Automate.", "error");
+  }
+}
+
+function persistLocal() {
+  if (!isSharePointMode()) localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+async function saveRecord(rec) {
+  if (isSharePointMode()) {
+    const payload = {
+      action: "saveRecord",
+      record: { ...rec, photoNum: undefined, photoServ: undefined, photoVistoria: undefined },
+      files: {
+        photoNumBase64: stripBase64Header(rec.photoNum),
+        photoNumName: rec.photoNum && rec.photoNum.startsWith("data:") ? `${rec.container}_num_${Date.now()}.jpg` : "",
+        photoServBase64: stripBase64Header(rec.photoServ),
+        photoServName: rec.photoServ && rec.photoServ.startsWith("data:") ? `${rec.container}_serv_${Date.now()}.jpg` : "",
+        photoVistoriaBase64: stripBase64Header(rec.photoVistoria),
+        photoVistoriaName: rec.photoVistoria && rec.photoVistoria.startsWith("data:") ? `${rec.container}_vist_${Date.now()}.jpg` : ""
+      }
+    };
+    const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, payload);
+    if (resp && resp.spItemId) rec.spItemId = resp.spItemId;
+    if (resp && resp.photoNumUrl) rec.photoNum = resp.photoNumUrl;
+    if (resp && resp.photoServUrl) rec.photoServ = resp.photoServUrl;
+    if (resp && resp.photoVistoriaUrl) rec.photoVistoria = resp.photoVistoriaUrl;
+  }
+
+  const idx = state.records.findIndex(r => r.id === rec.id);
+  if (idx >= 0) state.records[idx] = rec; else state.records.unshift(rec);
+  persistLocal();
+}
+
+async function saveUser(u) {
+  if (isSharePointMode()) {
+    const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "saveUser", user: u });
+    if (resp && resp.spItemId) u.spItemId = resp.spItemId;
+  }
+  const idx = state.users.findIndex(x => x.id === u.id);
+  if (idx >= 0) state.users[idx] = u; else state.users.push(u);
+  persistLocal();
+}
+
+async function saveConfig() {
+  if (isSharePointMode()) {
+    await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "saveConfig", config: state.config });
+  }
+  persistLocal();
+}
+
+async function saveSignal(sig) {
+  if (isSharePointMode()) {
+    const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "saveSignal", signal: sig });
+    if (resp && resp.spItemId) sig.spItemId = resp.spItemId;
+  }
+  state.signals.unshift(sig);
+  persistLocal();
+}
+
+async function dismissSignal(id) {
+  const sig = state.signals.find(s => s.id === id);
+  if (isSharePointMode() && sig) {
+    await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "dismissSignal", id, spItemId: sig.spItemId || null });
+  }
+  state.signals = state.signals.filter(s => s.id !== id);
+  persistLocal();
+  renderVistoriaView();
+}
+
+/* ======================== AUTENTICAÇÃO E RBAC ======================== */
+document.getElementById("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("login-submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Autenticando...";
+  try {
+    if (isSharePointMode() && !state.users.length) {
+      await syncFromSharePoint(false);
+    }
+    const loginInput = document.getElementById("login-email").value.trim().toLowerCase();
+    const pass = document.getElementById("login-password").value.trim();
+    const u = state.users.find(x =>
+      String(x.email || "").trim().toLowerCase() === loginInput &&
+      String(x.password || "").trim() === pass
+    );
+    if (!u) return toast("Matrícula ou senha inválida.", "error");
+    if (!u.active) return toast("Acesso revogado pelo usuário Master.", "error");
+    enterApp(u);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Entrar";
+  }
+});
+
+function enterApp(user) {
+  currentUser = user;
+  document.getElementById("login-view").classList.add("hidden");
+  document.getElementById("app-shell").classList.remove("hidden");
+  document.getElementById("user-name").textContent = user.name;
+  document.getElementById("user-role-label").textContent = ROLE_META[user.role].label;
+  document.getElementById("user-avatar").textContent = user.name.slice(0,2).toUpperCase();
+  document.getElementById("header-process-badge").textContent = ROLE_META[user.role].label;
+
+  buildSidebar();
+  setKpiShortcut("month", false);
+  document.getElementById("rel-start").value = todayISO().slice(0,8) + "01";
+  document.getElementById("rel-end").value = todayISO();
+
+  const defaultRoute = {
+    master: "kpi", bm: "apontamento", oliveira: "apontamento",
+    lavagem: "apontamento", vistoriador: "vistoria", auxiliar: "baixa"
+  }[user.role] || "kpi";
+  navigateTo(defaultRoute);
+
+  if (isSharePointMode()) {
+    syncFromSharePoint(false);
+    clearInterval(syncTimer);
+    syncTimer = setInterval(() => syncFromSharePoint(false), POWER_AUTOMATE_CONFIG.autoSyncSeconds * 1000);
+  }
+}
+
+function logout() {
+  clearInterval(syncTimer);
+  currentUser = null;
+  document.getElementById("app-shell").classList.add("hidden");
+  document.getElementById("login-view").classList.remove("hidden");
+  document.getElementById("login-form").reset();
+}
+
+function allowedViews(role) {
+  return {
+    master:      ["kpi", "apontamento", "vistoria", "baixa", "relatorios", "master"],
+    bm:          ["kpi", "apontamento", "relatorios"],
+    oliveira:    ["kpi", "apontamento", "relatorios"],
+    lavagem:     ["kpi", "apontamento", "relatorios"],
+    vistoriador: ["vistoria", "kpi"],
+    auxiliar:    ["baixa"]
+  }[role] || ["kpi"];
+}
+
+const MENU_ITEMS = [
+  { id: "kpi",         label: "Painel KPIs",          icon: "M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z" },
+  { id: "apontamento", label: "Reparadora / Lavagem", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" },
+  { id: "vistoria",    label: "Vistoria ATR",         icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { id: "baixa",       label: "Baixa Manual",         icon: "M5 13l4 4L19 7" },
+  { id: "relatorios",  label: "Relatórios",           icon: "M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
+  { id: "master",      label: "Painel Master",        icon: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" }
+];
+
+function buildSidebar() {
+  const allowed = allowedViews(currentUser.role);
+  const nav = document.getElementById("sidebar-nav");
+  nav.innerHTML = MENU_ITEMS.filter(m => allowed.includes(m.id)).map(m => `
+    <button onclick="navigateTo('${m.id}')" data-nav="${m.id}"
+      class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 transition">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="${m.icon}"/>
+      </svg>
+      <span class="sidebar-label truncate">${m.label}</span>
+    </button>
+  `).join("");
+}
+
+function navigateTo(viewId) {
+  currentView = viewId;
+  document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(`view-${viewId}`).classList.remove("hidden");
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("nav-active", b.dataset.nav === viewId));
+  const item = MENU_ITEMS.find(m => m.id === viewId);
+  document.getElementById("page-title").textContent = item ? item.label : "";
+  toggleMobileSidebar(false);
+  refreshCurrentView();
+}
+
+function refreshCurrentView() {
+  if (currentView === "kpi") renderKpiView();
+  if (currentView === "apontamento") renderApontamentoView();
+  if (currentView === "vistoria") renderVistoriaView();
+  if (currentView === "baixa") renderBaixaView();
+  if (currentView === "relatorios") renderRelatoriosView();
+  if (currentView === "master") renderMasterView();
+}
+
+function toggleDesktopSidebar() {
+  const sb = document.getElementById("sidebar");
+  const collapsed = sb.classList.toggle("w-16");
+  sb.classList.toggle("w-64", !collapsed);
+  sb.querySelectorAll(".sidebar-label").forEach(el => el.classList.toggle("hidden", collapsed));
+  sb.querySelectorAll(".sidebar-mini").forEach(el => el.classList.toggle("hidden", !collapsed));
+}
+
+function toggleMobileSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("mobile-backdrop");
+  sb.classList.toggle("-translate-x-full", !open);
+  bd.classList.toggle("hidden", !open);
+}
+
+/* ======================== ISO 6346 & OCR LOCAL (TESSERACT.JS) ======================== */
+function validateISO6346(code) {
+  const c = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^[A-Z]{4}\d{7}$/.test(c)) return { validFormat: false, validDigit: false, expected: null };
+  const letterValues = {};
+  let val = 10;
+  for (let i = 0; i < 26; i++) {
+    if (val % 11 === 0) val++;
+    letterValues[String.fromCharCode(65 + i)] = val++;
+  }
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    const ch = c[i];
+    const num = i < 4 ? letterValues[ch] : parseInt(ch, 10);
+    sum += num * Math.pow(2, i);
+  }
+  const rem = sum % 11;
+  const expected = rem === 10 ? 0 : rem;
+  return { validFormat: true, validDigit: expected === parseInt(c[10], 10), expected };
+}
+
+function compressImage(file, maxW = 900, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleNumPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  pendingPhotoNum = await compressImage(file);
+  const img = document.getElementById("foto-num-preview");
+  img.src = pendingPhotoNum;
+  img.classList.remove("hidden");
+  document.getElementById("foto-num-label").textContent = "Foto carregada (clique para trocar)";
+  document.getElementById("btn-ocr").disabled = false;
+  runOCR();
+}
+
+async function handleServPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) { pendingPhotoServ = null; return; }
+  pendingPhotoServ = await compressImage(file);
+}
+
+async function handleVistoriaPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) { pendingVistoriaPhoto = null; return; }
+  pendingVistoriaPhoto = await compressImage(file);
+}
+
+async function runOCR() {
+  if (!pendingPhotoNum) return;
+  const statusEl = document.getElementById("ocr-status");
+  const btn = document.getElementById("btn-ocr");
+  btn.disabled = true;
+  statusEl.textContent = "Lendo numeração no navegador (OCR local)...";
+  let worker = null;
+  try {
+    worker = await Tesseract.createWorker("eng");
+    await worker.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" });
+    const { data: { text } } = await worker.recognize(pendingPhotoNum);
+    const cleaned = (text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const match = cleaned.match(/[A-Z]{4}\d{7}/);
+    if (match) {
+      document.getElementById("inp-container").value = match[0];
+      onContainerInput();
+      statusEl.textContent = `OCR detectou: ${match[0]} — confira ou corrija abaixo.`;
+    } else {
+      statusEl.textContent = "Numeração não identificada automaticamente. Digite o número manualmente.";
+    }
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = "Falha na leitura OCR local. Digite o número manualmente.";
+  } finally {
+    if (worker) await worker.terminate();
+    btn.disabled = false;
+  }
+}
+
+function getSelectedProcessForForm() {
+  return currentUser.role === "master"
+    ? document.getElementById("inp-processo").value
+    : ROLE_META[currentUser.role].process;
+}
+
+function onContainerInput() {
+  const inp = document.getElementById("inp-container");
+  inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const code = inp.value;
+  const fb = document.getElementById("iso-feedback");
+  if (!code) { fb.innerHTML = ""; return; }
+
+  const res = validateISO6346(code);
+  const proc = getSelectedProcessForForm();
+  const dup = state.records.find(r => r.container === code && r.processo === proc && r.status !== "Devolvido");
+
+  if (!res.validFormat) {
+    fb.innerHTML = `<span class="text-slate-500">Formato esperado: 4 letras + 7 números (ISO 6346).</span>`;
+  } else if (dup) {
+    fb.innerHTML = `<span class="text-red-600 font-semibold">Duplicidade: container já registrado em ${proc} (${dup.status}).</span>`;
+  } else if (res.validDigit) {
+    fb.innerHTML = `<span class="text-emerald-700 font-semibold">ISO 6346 válido (DV ${res.expected}).</span>`;
+  } else {
+    fb.innerHTML = `<span class="text-amber-700 font-semibold">Atenção: dígito verificador esperado pela ISO 6346 seria ${res.expected}.</span>`;
+  }
+}
+
+/* ======================== 2. REPARADORA / LAVAGEM ======================== */
+function renderApontamentoView() {
+  const isMaster = currentUser.role === "master";
+  document.getElementById("apont-process-wrap").classList.toggle("hidden", !isMaster);
+  const showSignal = ["bm", "oliveira", "master"].includes(currentUser.role);
+  document.getElementById("signal-bar").classList.toggle("hidden", !showSignal);
+
+  const sel = document.getElementById("inp-ofensor");
+  sel.innerHTML = state.config.ofensores.map(o => `<option value="${o}">${o}</option>`).join("");
+  renderApontamentoList();
+}
+
+function toggleOfensorFields() {
+  document.getElementById("ofensor-fields").classList.toggle("hidden", !document.getElementById("chk-ofensor").checked);
+}
+
+document.getElementById("apontamento-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = document.getElementById("inp-container").value.trim().toUpperCase();
+  const armador = document.getElementById("inp-armador").value;
+  if (!armador) return toast("Selecione o armador do container.", "error");
+
+  const res = validateISO6346(code);
+  if (!res.validFormat) return toast("Formato inválido. Use 4 letras + 7 números.", "error");
+
+  const processo = getSelectedProcessForForm();
+  const dup = state.records.find(r => r.container === code && r.processo === processo && r.status !== "Devolvido");
+  if (dup) return toast(`Container já registrado em ${processo} (${dup.status}).`, "error");
+
+  const btn = document.getElementById("btn-submit-apont");
+  btn.disabled = true;
+  btn.textContent = "Salvando...";
+
+  try {
+    const hasOf = document.getElementById("chk-ofensor").checked;
+    const rec = {
+      id: "rec_" + Date.now(),
+      container: code,
+      armador,
+      tipo: document.getElementById("inp-tipo").value,
+      classificacao: document.getElementById("inp-classificacao").value,
+      processo,
+      servico: processo === "Lavagem ATR" ? "Lavagem" : "Reparo",
+      status: "Concluído",
+      obs: document.getElementById("inp-obs").value.trim(),
+      photoNum: pendingPhotoNum,
+      photoServ: pendingPhotoServ,
+      ofensor: hasOf ? document.getElementById("inp-ofensor").value : "",
+      ofensorMotivo: hasOf ? document.getElementById("inp-ofensor-motivo").value.trim() : "",
+      ofensorQtd: hasOf ? Number(document.getElementById("inp-ofensor-qtd").value || 1) : 0,
+      createdBy: currentUser.name,
+      createdAt: new Date().toISOString(),
+      date: todayISO()
+    };
+
+    await saveRecord(rec);
+    toast(`Container ${code} (${armador}) registrado como Concluído.`, "success");
+    e.target.reset();
+    pendingPhotoNum = null;
+    pendingPhotoServ = null;
+    document.getElementById("foto-num-preview").classList.add("hidden");
+    document.getElementById("foto-num-label").textContent = "Tirar foto ou selecionar imagem";
+    document.getElementById("btn-ocr").disabled = true;
+    document.getElementById("ocr-status").textContent = "";
+    document.getElementById("iso-feedback").innerHTML = "";
+    document.getElementById("ofensor-fields").classList.add("hidden");
+    renderApontamentoList();
+  } catch (err) {
+    console.error(err);
+    toast("Erro ao gravar registro no SharePoint.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Registrar Concluído";
+  }
+});
+
+async function signalBatchReady() {
+  const proc = getSelectedProcessForForm();
+  const pendingCount = state.records.filter(r => r.processo === proc && r.status === "Concluído").length;
+  try {
+    await saveSignal({
+      id: "sig_" + Date.now(),
+      processo: proc,
+      user: currentUser.name,
+      count: pendingCount,
+      at: new Date().toISOString()
+    });
+    toast(`Vistoria ATR sinalizada (${proc} — ${pendingCount} pendente(s)).`, "success");
+  } catch {
+    toast("Erro ao enviar sinalização.", "error");
+  }
+}
+
+function renderApontamentoList() {
+  const q = (document.getElementById("search-apont").value || "").toUpperCase();
+  const myProc = ROLE_META[currentUser.role].process;
+  const rows = state.records.filter(r =>
+    (myProc === "ALL" || r.processo === myProc) &&
+    (!q || r.container.includes(q) || (r.armador || "").toUpperCase().includes(q))
+  );
+  const el = document.getElementById("apontamento-list");
+  if (!rows.length) {
+    el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Nenhum registro encontrado.</p>`;
+    return;
+  }
+  el.innerHTML = rows.map(r => `
+    <div class="border border-slate-200 rounded-lg p-3 flex flex-wrap items-start justify-between gap-2">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono font-bold text-sm text-slate-900">${r.container}</span>
+          ${statusBadge(r.status)}
+          <span class="badge bg-slate-100 text-slate-700">${r.armador || "-"}</span>
+          <span class="text-[11px] text-slate-500">${r.tipo} • ${r.classificacao}</span>
+        </div>
+        <div class="text-[11px] text-slate-500">${r.processo} • ${formatDateTime(r.createdAt)} • ${r.createdBy}</div>
+        ${r.ofensor ? `<div class="text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded inline-block">Ofensor: ${r.ofensor}${r.ofensorMotivo ? " — " + r.ofensorMotivo : ""} (${r.ofensorQtd})</div>` : ""}
+        ${r.status === "Devolvido" && r.devolucaoMotivo ? `<div class="text-[11px] text-red-700 bg-red-50 px-2 py-1 rounded">Devolvido: ${r.devolucaoMotivo}</div>` : ""}
+      </div>
+      <div class="flex items-center gap-1.5">
+        ${r.photoNum ? `<button onclick="viewPhoto('${r.id}','photoNum')" class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 rounded">Foto</button>` : ""}
+        ${r.status === "Devolvido" ? `<button onclick="resubmitRecord('${r.id}')" class="px-2.5 py-1 text-[11px] bg-[#263298] text-white font-semibold rounded">Reenviar</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+async function resubmitRecord(id) {
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+  rec.status = "Concluído";
+  rec.updatedAt = new Date().toISOString();
+  await saveRecord(rec);
+  toast(`Container ${rec.container} reenviado para Vistoria ATR.`, "success");
+  renderApontamentoList();
+}
+
+/* ======================== 3. VISTORIA ATR ======================== */
+function renderVistoriaView() {
+  const sigWrap = document.getElementById("vistoria-signals");
+  sigWrap.innerHTML = state.signals.map(s => `
+    <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center justify-between gap-3">
+      <div class="text-xs text-amber-950">
+        <strong>Lote sinalizado para vistoria:</strong> ${s.processo} (${s.count} unidades pendentes) — sinalizado por ${s.user} em ${formatDateTime(s.at)}
+      </div>
+      <button onclick="dismissSignal('${s.id}')" class="px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-semibold rounded">Ciente</button>
+    </div>
+  `).join("");
+
+  const fp = document.getElementById("vist-filter-processo").value;
+  const fa = document.getElementById("vist-filter-armador").value;
+  const fs = document.getElementById("vist-filter-status").value;
+  const fq = (document.getElementById("vist-search").value || "").toUpperCase();
+
+  const rows = state.records.filter(r =>
+    (fp === "ALL" || r.processo === fp) &&
+    (fa === "ALL" || r.armador === fa) &&
+    (fs === "ALL" || r.status === fs) &&
+    (!fq || r.container.includes(fq))
+  );
+
+  const list = document.getElementById("vistoria-list");
+  if (!rows.length) {
+    list.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-400">Nenhum registro nesta fila.</div>`;
+    return;
+  }
+
+  list.innerHTML = rows.map(r => `
+    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-base text-slate-900">${r.container}</span>
+            <span class="badge bg-slate-100 text-slate-700">${r.armador || "-"}</span>
+          </div>
+          ${statusBadge(r.status)}
+        </div>
+        <div class="text-xs text-slate-600 font-medium">${r.processo} • ${r.tipo} • ${r.classificacao}</div>
+        <div class="text-[11px] text-slate-500">Registrado por ${r.createdBy} em ${formatDateTime(r.createdAt)}</div>
+        ${r.processo === "Lavagem ATR" ? `<span class="badge bg-sky-50 text-sky-700">Lavagem — validação direta</span>` : `<span class="badge bg-indigo-50 text-indigo-700">Reparo — requer conferência visual</span>`}
+        ${r.obs ? `<p class="text-xs text-slate-600 bg-slate-50 p-2 rounded">Obs: ${r.obs}</p>` : ""}
+        ${r.ofensor ? `<p class="text-xs text-amber-800 bg-amber-50 p-2 rounded">Ofensor: ${r.ofensor} ${r.ofensorMotivo ? "— " + r.ofensorMotivo : ""}</p>` : ""}
+        ${r.devolucaoMotivo ? `<p class="text-xs text-red-700 bg-red-50 p-2 rounded">Motivo Devolução: ${r.devolucaoMotivo}</p>` : ""}
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex gap-1.5">
+          ${r.photoNum ? `<button onclick="viewPhoto('${r.id}','photoNum')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Nº</button>` : ""}
+          ${r.photoServ ? `<button onclick="viewPhoto('${r.id}','photoServ')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Serviço</button>` : ""}
+        </div>
+        ${r.status === "Concluído" ? `
+          <div class="flex gap-2">
+            <button onclick="openVistoriaModal('${r.id}','devolver')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Devolver</button>
+            <button onclick="openVistoriaModal('${r.id}','aprovar')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Aprovar</button>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function openVistoriaModal(id, action) {
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+  vistoriaActionCtx = { id, action };
+  pendingVistoriaPhoto = null;
+  document.getElementById("mv-obs").value = "";
+  document.getElementById("mv-photo").value = "";
+  document.getElementById("mv-container-info").innerHTML = `<strong>${rec.container}</strong> (${rec.armador || "-"}) — ${rec.processo} • ${rec.tipo} / ${rec.classificacao}`;
+
+  const btn = document.getElementById("mv-confirm-btn");
+  if (action === "aprovar") {
+    document.getElementById("mv-title").textContent = "Aprovar na Vistoria ATR";
+    document.getElementById("mv-obs-label").textContent = "Observações da Vistoria (Opcional)";
+    btn.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg";
+    btn.textContent = "Confirmar Aprovação";
+  } else {
+    document.getElementById("mv-title").textContent = "Devolver Container";
+    document.getElementById("mv-obs-label").textContent = "Justificativa da Devolução *";
+    btn.className = "px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg";
+    btn.textContent = "Confirmar Devolução";
+  }
+  document.getElementById("modal-vistoria-action").classList.remove("hidden");
+}
+
+async function confirmVistoriaAction() {
+  if (!vistoriaActionCtx) return;
+  const { id, action } = vistoriaActionCtx;
+  const obs = document.getElementById("mv-obs").value.trim();
+  if (action === "devolver" && !obs) return toast("Informe a justificativa obrigatória para devolução.", "error");
+
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+
+  if (action === "aprovar") {
+    rec.status = "Aprovado";
+    rec.aprovador = currentUser.name;
+    rec.aprovadoAt = new Date().toISOString();
+    rec.vistoriaObs = obs;
+  } else {
+    rec.status = "Devolvido";
+    rec.devolvidoPor = currentUser.name;
+    rec.devolvidoAt = new Date().toISOString();
+    rec.devolucaoMotivo = obs;
+  }
+  if (pendingVistoriaPhoto) rec.photoVistoria = pendingVistoriaPhoto;
+
+  await saveRecord(rec);
+  closeModal("modal-vistoria-action");
+  toast(action === "aprovar" ? `Container ${rec.container} aprovado e liberado para Baixa Manual.` : `Container ${rec.container} devolvido.`, "success");
+  renderVistoriaView();
+}
+
+/* ======================== 4. BAIXA MANUAL ======================== */
+function setBaixaTab(status) {
+  baixaTab = status;
+  document.getElementById("tab-baixa-pend").className = status === "Aprovado"
+    ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#263298] text-white"
+    : "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700";
+  document.getElementById("tab-baixa-done").className = status === "Baixado"
+    ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#263298] text-white"
+    : "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700";
+  renderBaixaView();
+}
+
+function renderBaixaView() {
+  const q = (document.getElementById("baixa-search").value || "").toUpperCase();
+  const rows = state.records.filter(r =>
+    r.status === baixaTab &&
+    (!q || r.container.includes(q) || (r.armador || "").toUpperCase().includes(q))
+  );
+  const tbody = document.getElementById("baixa-table-body");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Nenhum container ${baixaTab === "Aprovado" ? "aguardando baixa" : "baixado"}.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="px-4 py-3 font-mono font-bold text-slate-900">
+        <div class="flex items-center gap-2">
+          <span>${r.container}</span>
+          <button onclick="copyText('${r.container}')" title="Copiar número" class="text-[10px] px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">Copiar</button>
+        </div>
+      </td>
+      <td class="px-4 py-3 font-semibold text-slate-700">${r.armador || "-"}</td>
+      <td class="px-4 py-3">${r.tipo}</td>
+      <td class="px-4 py-3">${r.classificacao}</td>
+      <td class="px-4 py-3">${r.processo} (${r.servico})</td>
+      <td class="px-4 py-3">${formatDateTime(r.createdAt)}</td>
+      <td class="px-4 py-3">${statusBadge(r.status)}</td>
+      <td class="px-4 py-3 text-right">
+        ${r.status === "Aprovado"
+          ? `<button onclick="markAsBaixado('${r.id}')" class="px-3 py-1.5 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">Marcar Baixado</button>`
+          : `<span class="text-[11px] text-slate-500">${r.baixadoPor || ""} • ${formatDateTime(r.baixadoAt)}</span>`
+        }
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function markAsBaixado(id) {
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+  rec.status = "Baixado";
+  rec.baixadoPor = currentUser.name;
+  rec.baixadoAt = new Date().toISOString();
+  await saveRecord(rec);
+  toast(`Container ${rec.container} marcado como Baixado.`, "success");
+  renderBaixaView();
+}
+
+/* ======================== 1. PAINEL KPIs ======================== */
+function setKpiShortcut(sc, shouldRender = true) {
+  const end = todayISO();
+  let start = end;
+  if (sc === "week") {
+    const d = new Date(); d.setDate(d.getDate() - 6);
+    start = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  } else if (sc === "month") {
+    start = end.slice(0,8) + "01";
+  }
+  document.getElementById("kpi-start").value = start;
+  document.getElementById("kpi-end").value = end;
+  document.querySelectorAll(".kpi-sc").forEach(b => {
+    b.classList.toggle("bg-[#263298]", b.dataset.sc === sc);
+    b.classList.toggle("text-white", b.dataset.sc === sc);
+  });
+  if (shouldRender) renderKpiView();
+}
+
+function getFilteredRecords(start, end, procFilter, armadorFilter = "ALL") {
+  const myProc = ROLE_META[currentUser.role].process;
+  const effectiveProc = myProc === "ALL" ? procFilter : myProc;
+  return state.records.filter(r =>
+    r.date >= start && r.date <= end &&
+    (effectiveProc === "ALL" || r.processo === effectiveProc) &&
+    (armadorFilter === "ALL" || r.armador === armadorFilter)
+  );
+}
+
+function renderKpiView() {
+  const isAll = ROLE_META[currentUser.role].process === "ALL";
+  document.getElementById("kpi-process-wrap").classList.toggle("hidden", !isAll);
+
+  const start = document.getElementById("kpi-start").value || todayISO();
+  const end = document.getElementById("kpi-end").value || todayISO();
+  const procFilter = isAll ? document.getElementById("kpi-process").value : ROLE_META[currentUser.role].process;
+  const armFilter = document.getElementById("kpi-armador").value;
+  const rows = getFilteredRecords(start, end, procFilter, armFilter);
+
+  const aprovados = rows.filter(r => r.status === "Aprovado" || r.status === "Baixado");
+  const devolvidos = rows.filter(r => r.status === "Devolvido");
+  const pendentes = rows.filter(r => r.status === "Concluído");
+  const dias = Math.max(1, Math.round((new Date(end) - new Date(start)) / 86400000) + 1);
+  const mediaDia = (aprovados.length / dias).toFixed(1);
+
+  const metas = state.config.metas;
+  const metaDia = procFilter === "ALL"
+    ? (metas["BM Reparos"] + metas["Oliveira Reparos"] + metas["Lavagem ATR"])
+    : (metas[procFilter] || 0);
+  const metaPeriodo = metaDia * dias;
+  const atingPct = metaPeriodo ? ((aprovados.length / metaPeriodo) * 100).toFixed(1) : "0.0";
+  const devPct = rows.length ? ((devolvidos.length / rows.length) * 100).toFixed(1) : "0.0";
+
+  const monthPrefix = todayISO().slice(0,7);
+  const aprovadosMes = state.records.filter(r =>
+    r.date.startsWith(monthPrefix) &&
+    (r.status === "Aprovado" || r.status === "Baixado") &&
+    (procFilter === "ALL" || r.processo === procFilter) &&
+    (armFilter === "ALL" || r.armador === armFilter)
+  ).length;
+  const mensalPct = metas.mensal ? ((aprovadosMes / metas.mensal) * 100).toFixed(1) : "0.0";
+
+  document.getElementById("kpi-cards").innerHTML = [
+    { label: "Aprovados", value: aprovados.length, sub: `Média ${mediaDia}/dia`, color: "text-[#263298]" },
+    { label: "Atingimento Meta", value: `${atingPct}%`, sub: `Meta: ${metaPeriodo} (${metaDia}/dia)`, color: Number(atingPct) >= 100 ? "text-emerald-700" : "text-amber-700" },
+    { label: "Pendentes Vistoria", value: pendentes.length, sub: "Aguardando ATR", color: "text-slate-900" },
+    { label: "Taxa Devolução", value: `${devPct}%`, sub: `${devolvidos.length} devolvido(s)`, color: Number(devPct) > 5 ? "text-red-600" : "text-slate-900" },
+    { label: "Acumulado Mês", value: aprovadosMes, sub: `${mensalPct}% de ${metas.mensal}`, color: "text-indigo-700" }
+  ].map(c => `
+    <div class="bg-white rounded-xl border border-slate-200 p-4">
+      <div class="text-[11px] font-semibold text-slate-500 uppercase">${c.label}</div>
+      <div class="text-2xl font-bold mt-1 ${c.color}">${c.value}</div>
+      <div class="text-[11px] text-slate-500 mt-1">${c.sub}</div>
+    </div>
+  `).join("");
+
+  const procs = procFilter === "ALL" ? ["BM Reparos", "Oliveira Reparos", "Lavagem ATR"] : [procFilter];
+  const realizedByProc = procs.map(p => aprovados.filter(r => r.processo === p).length);
+  const metaByProc = procs.map(p => (metas[p] || 0) * dias);
+
+  if (charts.meta) charts.meta.destroy();
+  charts.meta = new Chart(document.getElementById("chart-meta"), {
+    type: "bar",
+    data: {
+      labels: procs,
+      datasets: [
+        { label: "Aprovados", data: realizedByProc, backgroundColor: "#263298", borderRadius: 6 },
+        { label: "Meta Período", data: metaByProc, backgroundColor: "#cbd5e1", borderRadius: 6 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+
+  const clsCounts = CLASSIFICACOES.map(cl => aprovados.filter(r => r.classificacao === cl).length);
+  if (charts.cls) charts.cls.destroy();
+  charts.cls = new Chart(document.getElementById("chart-class"), {
+    type: "doughnut",
+    data: {
+      labels: CLASSIFICACOES,
+      datasets: [{ data: clsCounts, backgroundColor: ["#059669", "#263298", "#64748b"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+
+  const activeArmadores = armFilter === "ALL" ? ARMADORES : [armFilter];
+  const clsColors = ["#059669", "#263298", "#64748b"];
+  const armDatasets = CLASSIFICACOES.map((cl, idx) => ({
+    label: cl,
+    data: activeArmadores.map(arm => aprovados.filter(r => r.armador === arm && r.classificacao === cl).length),
+    backgroundColor: clsColors[idx],
+    borderRadius: 4
+  }));
+
+  if (charts.armadorCls) charts.armadorCls.destroy();
+  charts.armadorCls = new Chart(document.getElementById("chart-armador-class"), {
+    type: "bar",
+    data: { labels: activeArmadores, datasets: armDatasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+
+  const totalAp = aprovados.length;
+  let totAlim = 0, totElet = 0, totGeral = 0;
+  const matRows = activeArmadores.map(arm => {
+    const alim = aprovados.filter(r => r.armador === arm && r.classificacao === "Padrão Alimento").length;
+    const elet = aprovados.filter(r => r.armador === arm && r.classificacao === "Padrão Eletrônico").length;
+    const ger  = aprovados.filter(r => r.armador === arm && r.classificacao === "Carga Geral").length;
+    const tot  = alim + elet + ger;
+    totAlim += alim; totElet += elet; totGeral += ger;
+    const pct = totalAp ? ((tot / totalAp) * 100).toFixed(1) : "0.0";
+    return `
+      <tr>
+        <td class="py-2 font-semibold text-slate-800">${arm}</td>
+        <td class="py-2 text-right">${alim}</td>
+        <td class="py-2 text-right">${elet}</td>
+        <td class="py-2 text-right">${ger}</td>
+        <td class="py-2 text-right font-bold text-slate-900">${tot}</td>
+        <td class="py-2 text-right text-slate-500">${pct}%</td>
+      </tr>
+    `;
+  }).join("");
+
+  const totalRow = `
+    <tr class="bg-slate-50 font-bold text-slate-900 border-t border-slate-300">
+      <td class="py-2">Total</td>
+      <td class="py-2 text-right">${totAlim}</td>
+      <td class="py-2 text-right">${totElet}</td>
+      <td class="py-2 text-right">${totGeral}</td>
+      <td class="py-2 text-right">${totAlim + totElet + totGeral}</td>
+      <td class="py-2 text-right">${totalAp ? "100%" : "0%"}</td>
+    </tr>
+  `;
+  document.getElementById("kpi-armador-class-table").innerHTML = matRows + totalRow;
+
+  const ofMap = {};
+  rows.filter(r => r.ofensor).forEach(r => {
+    if (!ofMap[r.ofensor]) ofMap[r.ofensor] = { occ: 0, impact: 0 };
+    ofMap[r.ofensor].occ += 1;
+    ofMap[r.ofensor].impact += Number(r.ofensorQtd || 1);
+  });
+  const ofRank = Object.entries(ofMap).sort((a,b) => b[1].impact - a[1].impact);
+  document.getElementById("kpi-ofensores-list").innerHTML = ofRank.length
+    ? ofRank.map(([name, d]) => `
+        <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg">
+          <span class="font-medium text-slate-800">${name}</span>
+          <span class="text-xs text-slate-600"><strong>${d.occ}</strong> ocorr. • <strong>${d.impact}</strong> ctnr(s)</span>
+        </div>
+      `).join("")
+    : `<p class="text-xs text-slate-400">Nenhum ofensor registrado no período.</p>`;
+
+  document.getElementById("kpi-process-table").innerHTML = procs.map(p => {
+    const prAll = rows.filter(r => r.processo === p);
+    const prAp = prAll.filter(r => r.status === "Aprovado" || r.status === "Baixado").length;
+    const prDev = prAll.filter(r => r.status === "Devolvido").length;
+    const m = metas[p] || 0;
+    const pct = m * dias ? ((prAp / (m * dias)) * 100).toFixed(0) : 0;
+    return `
+      <tr>
+        <td class="py-2.5 font-semibold text-slate-800">${p}</td>
+        <td class="py-2.5 text-right">${prAp}</td>
+        <td class="py-2.5 text-right">${m}</td>
+        <td class="py-2.5 text-right font-semibold ${pct >= 100 ? "text-emerald-700" : "text-amber-700"}">${pct}%</td>
+        <td class="py-2.5 text-right">${prDev}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* ======================== 5. RELATÓRIOS ======================== */
+function getReportRows() {
+  const isAll = ROLE_META[currentUser.role].process === "ALL";
+  const start = document.getElementById("rel-start").value || todayISO();
+  const end = document.getElementById("rel-end").value || todayISO();
+  const proc = isAll ? document.getElementById("rel-process").value : ROLE_META[currentUser.role].process;
+  const arm = document.getElementById("rel-armador").value;
+  return getFilteredRecords(start, end, proc, arm);
+}
+
+function renderRelatoriosView() {
+  const isAll = ROLE_META[currentUser.role].process === "ALL";
+  document.getElementById("rel-process-wrap").classList.toggle("hidden", !isAll);
+  const rows = getReportRows();
+  const tbody = document.getElementById("rel-table-body");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Nenhum dado no período selecionado.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="px-4 py-2.5">${formatDateTime(r.createdAt)}</td>
+      <td class="px-4 py-2.5 font-mono font-bold">${r.container}</td>
+      <td class="px-4 py-2.5 font-semibold">${r.armador || "-"}</td>
+      <td class="px-4 py-2.5">${r.tipo}</td>
+      <td class="px-4 py-2.5">${r.classificacao}</td>
+      <td class="px-4 py-2.5">${r.processo}</td>
+      <td class="px-4 py-2.5">${r.createdBy}</td>
+      <td class="px-4 py-2.5">${statusBadge(r.status)}</td>
+      <td class="px-4 py-2.5">${r.ofensor || "-"}</td>
+    </tr>
+  `).join("");
+}
+
+function exportExcel() {
+  const rows = getReportRows();
+  if (!rows.length) return toast("Sem dados para exportar.", "error");
+  const data = rows.map(r => ({
+    "Data/Hora": formatDateTime(r.createdAt),
+    "Container": r.container,
+    "Armador": r.armador || "",
+    "Tipo": r.tipo,
+    "Classificação": r.classificacao,
+    "Processo": r.processo,
+    "Serviço": r.servico,
+    "Responsável": r.createdBy,
+    "Status": r.status,
+    "Ofensor": r.ofensor || "",
+    "Motivo Ofensor": r.ofensorMotivo || "",
+    "Observações": r.obs || ""
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Relatorio_ATR");
+  XLSX.writeFile(wb, `ATR_Reparo_Lavagem_${todayISO()}.xlsx`);
+}
+
+function exportPDF() {
+  const rows = getReportRows();
+  if (!rows.length) return toast("Sem dados para exportar.", "error");
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape" });
+  doc.setFontSize(13);
+  doc.text("ATR Logística — Relatório de Reparo e Lavagem de Containers", 14, 15);
+  doc.setFontSize(9);
+  doc.text(`Período: ${document.getElementById("rel-start").value} a ${document.getElementById("rel-end").value} | Gerado por: ${currentUser.name}`, 14, 21);
+
+  doc.autoTable({
+    startY: 26,
+    head: [["Data/Hora", "Container", "Armador", "Tipo", "Classificação", "Processo", "Responsável", "Status", "Ofensor"]],
+    body: rows.map(r => [formatDateTime(r.createdAt), r.container, r.armador || "-", r.tipo, r.classificacao, r.processo, r.createdBy, r.status, r.ofensor || "-"]),
+    styles: { fontSize: 7.5 }
+  });
+  doc.save(`ATR_Reparo_Lavagem_${todayISO()}.pdf`);
+}
+
+/* ======================== 6. PAINEL MASTER ======================== */
+function renderMasterView() {
+  document.getElementById("meta-bm").value = state.config.metas["BM Reparos"];
+  document.getElementById("meta-oliveira").value = state.config.metas["Oliveira Reparos"];
+  document.getElementById("meta-lavagem").value = state.config.metas["Lavagem ATR"];
+  document.getElementById("meta-mensal").value = state.config.metas.mensal;
+
+  document.getElementById("master-users-body").innerHTML = state.users.map(u => `
+    <tr>
+      <td class="px-3 py-2.5 font-semibold">${u.name}</td>
+      <td class="px-3 py-2.5">${u.email}</td>
+      <td class="px-3 py-2.5">${ROLE_META[u.role].label}</td>
+      <td class="px-3 py-2.5">${u.active ? '<span class="badge bg-emerald-50 text-emerald-700">Ativo</span>' : '<span class="badge bg-red-50 text-red-700">Revogado</span>'}</td>
+      <td class="px-3 py-2.5 text-right space-x-2">
+        <button onclick="openUserModal('${u.id}')" class="text-[#263298] font-semibold">Editar</button>
+        <button onclick="toggleUserActive('${u.id}')" class="text-slate-600 font-semibold">${u.active ? "Revogar" : "Ativar"}</button>
+      </td>
+    </tr>
+  `).join("");
+
+  document.getElementById("master-ofensores-list").innerHTML = state.config.ofensores.map((o, i) => `
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 rounded-full text-xs">
+      ${o}
+      <button onclick="removeOfensorOption(${i})" class="text-red-500 font-bold">×</button>
+    </span>
+  `).join("");
+}
+
+async function saveMetas() {
+  state.config.metas["BM Reparos"] = Number(document.getElementById("meta-bm").value || 40);
+  state.config.metas["Oliveira Reparos"] = Number(document.getElementById("meta-oliveira").value || 60);
+  state.config.metas["Lavagem ATR"] = Number(document.getElementById("meta-lavagem").value || 50);
+  state.config.metas.mensal = Number(document.getElementById("meta-mensal").value || 3150);
+  await saveConfig();
+  toast("Metas atualizadas.", "success");
+}
+
+function openUserModal(id = null) {
+  const u = id ? state.users.find(x => x.id === id) : null;
+  document.getElementById("mu-title").textContent = u ? "Editar Usuário" : "Novo Usuário";
+  document.getElementById("mu-id").value = u ? u.id : "";
+  document.getElementById("mu-name").value = u ? u.name : "";
+  document.getElementById("mu-email").value = u ? u.email : "";
+  document.getElementById("mu-password").value = u ? u.password : "";
+  document.getElementById("mu-role").value = u ? u.role : "bm";
+  document.getElementById("modal-user").classList.remove("hidden");
+}
+
+document.getElementById("user-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = document.getElementById("mu-id").value || ("u_" + Date.now());
+  const existing = state.users.find(x => x.id === id);
+  await saveUser({
+    id,
+    spItemId: existing ? existing.spItemId : undefined,
+    name: document.getElementById("mu-name").value.trim(),
+    email: document.getElementById("mu-email").value.trim().toLowerCase(),
+    password: document.getElementById("mu-password").value.trim(),
+    role: document.getElementById("mu-role").value,
+    active: existing ? existing.active : true
+  });
+  closeModal("modal-user");
+  toast("Usuário salvo.", "success");
+  renderMasterView();
+});
+
+async function toggleUserActive(id) {
+  const u = state.users.find(x => x.id === id);
+  if (!u || u.id === currentUser.id) return toast("Não é possível revogar o próprio acesso.", "error");
+  u.active = !u.active;
+  await saveUser(u);
+  renderMasterView();
+}
+
+async function addOfensorOption() {
+  const inp = document.getElementById("new-ofensor-input");
+  const val = inp.value.trim();
+  if (!val) return;
+  state.config.ofensores.push(val);
+  inp.value = "";
+  await saveConfig();
+  renderMasterView();
+}
+
+async function removeOfensorOption(idx) {
+  state.config.ofensores.splice(idx, 1);
+  await saveConfig();
+  renderMasterView();
+}
+
+/* ======================== UTILITÁRIOS ======================== */
+function statusBadge(st) {
+  const map = {
+    "Concluído": "bg-amber-100 text-amber-800",
+    "Aprovado":  "bg-emerald-100 text-emerald-800",
+    "Devolvido": "bg-red-100 text-red-800",
+    "Baixado":   "bg-blue-100 text-blue-800"
+  };
+  return `<span class="badge ${map[st] || "bg-slate-100 text-slate-700"}">${st}</span>`;
+}
+
+function formatDateTime(iso) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function viewPhoto(recId, field) {
+  const r = state.records.find(x => x.id === recId);
+  if (!r || !r[field]) return;
+  if (r[field].startsWith("http")) {
+    window.open(r[field], "_blank", "noopener");
+    return;
+  }
+  document.getElementById("modal-photo-img").src = r[field];
+  document.getElementById("modal-photo").classList.remove("hidden");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add("hidden");
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt);
+  toast(`Copiado: ${txt}`, "success");
+}
+
+function toast(msg, type = "info") {
+  const colors = { success: "bg-emerald-700", error: "bg-red-700", info: "bg-slate-900" };
+  const div = document.createElement("div");
+  div.className = `${colors[type] || colors.info} text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg`;
+  div.textContent = msg;
+  document.getElementById("toast-container").appendChild(div);
+  setTimeout(() => div.remove(), 3200);
+}
+
+initStore();
+</script>
+</body>
+</html>
