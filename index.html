@@ -30,8 +30,8 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- TOAST -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <!-- TOAST (sempre acima dos modais) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
 
   <!-- TELA DE LOGIN OFICIAL -->
   <section id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
@@ -88,7 +88,7 @@
             ATR
           </div>
         </div>
-        <button onclick="toggleDesktopSidebar()" title="Recolher menu"
+        <button type="button" onclick="toggleDesktopSidebar()" title="Recolher menu"
           class="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
@@ -106,7 +106,7 @@
             <div id="user-role-label" class="text-[11px] text-slate-400 truncate"></div>
           </div>
         </div>
-        <button onclick="logout()"
+        <button type="button" onclick="logout()"
           class="mt-1 w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-300 hover:bg-red-950/60 transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/>
@@ -120,7 +120,7 @@
     <div class="flex-1 flex flex-col min-w-0">
       <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
         <div class="flex items-center gap-3">
-          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-700">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
@@ -128,7 +128,7 @@
           <h2 id="page-title" class="text-base lg:text-lg font-bold text-slate-900">Painel KPIs</h2>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btn-sync" onclick="syncFromSharePoint(true)" title="Sincronizar dados com SharePoint"
+          <button type="button" id="btn-sync" onclick="syncFromSharePoint(true)" title="Sincronizar dados com SharePoint"
             class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -148,9 +148,9 @@
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Atalho</label>
               <div class="flex rounded-lg border border-slate-300 overflow-hidden text-xs font-medium">
-                <button onclick="setKpiShortcut('day')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50" data-sc="day">Hoje</button>
-                <button onclick="setKpiShortcut('week')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="week">7 dias</button>
-                <button onclick="setKpiShortcut('month')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="month">Mês</button>
+                <button type="button" onclick="setKpiShortcut('day')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50" data-sc="day">Hoje</button>
+                <button type="button" onclick="setKpiShortcut('week')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="week">7 dias</button>
+                <button type="button" onclick="setKpiShortcut('month')" class="kpi-sc px-3 py-2 bg-white hover:bg-slate-50 border-l border-slate-300" data-sc="month">Mês</button>
               </div>
             </div>
             <div>
@@ -253,7 +253,7 @@
               <h3 class="text-sm font-bold text-blue-950">Finalizou todas as unidades posicionadas?</h3>
               <p class="text-xs text-blue-800">Sinalize para liberar a fila de conferência na Vistoria ATR.</p>
             </div>
-            <button onclick="signalBatchReady()"
+            <button type="button" onclick="signalBatchReady()"
               class="px-4 py-2 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg transition">
               Sinalizar Lote para Vistoria ATR
             </button>
@@ -264,19 +264,19 @@
               <h3 class="text-sm font-bold text-slate-900 mb-4">Novo Registro de Container</h3>
               <form id="apontamento-form" class="space-y-4">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto da Numeração (OCR Local) *</label>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto da Numeração (OCR Horizontal / Vertical) *</label>
                   <div class="flex items-center gap-2">
                     <label class="flex-1 cursor-pointer border-2 border-dashed border-slate-300 hover:border-[#263298] rounded-lg p-3 text-center text-xs text-slate-600 transition">
                       <input id="foto-num-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNumPhoto(event)" />
                       <span id="foto-num-label">Tirar foto ou selecionar imagem</span>
                     </label>
                     <button type="button" id="btn-ocr" onclick="runOCR()" disabled
-                      class="px-3 py-3 bg-slate-900 disabled:bg-slate-300 text-white text-xs font-semibold rounded-lg">
+                      class="px-3 py-3 bg-slate-900 disabled:bg-slate-300 text-white text-xs font-semibold rounded-lg shrink-0">
                       Ler OCR
                     </button>
                   </div>
                   <div id="ocr-status" class="text-[11px] text-slate-500 mt-1"></div>
-                  <img id="foto-num-preview" class="hidden mt-2 h-28 w-full object-cover rounded-lg border border-slate-200" />
+                  <img id="foto-num-preview" class="hidden mt-2 max-h-48 w-full object-contain bg-slate-100 rounded-lg border border-slate-200" />
                 </div>
 
                 <div>
@@ -415,9 +415,9 @@
         <section id="view-baixa" class="view-section hidden space-y-5">
           <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex gap-2">
-              <button onclick="setBaixaTab('Aprovado')" id="tab-baixa-pend"
+              <button type="button" onclick="setBaixaTab('Aprovado')" id="tab-baixa-pend"
                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#263298] text-white">Pendentes de Baixa</button>
-              <button onclick="setBaixaTab('Baixado')" id="tab-baixa-done"
+              <button type="button" onclick="setBaixaTab('Baixado')" id="tab-baixa-done"
                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Histórico Baixados</button>
             </div>
             <input id="baixa-search" type="text" oninput="renderBaixaView()" placeholder="Buscar container ou armador..."
@@ -479,10 +479,10 @@
               </div>
             </div>
             <div class="flex gap-2">
-              <button onclick="exportExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg">
+              <button type="button" onclick="exportExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg">
                 Exportar Excel (.xlsx)
               </button>
-              <button onclick="exportPDF()" class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-lg">
+              <button type="button" onclick="exportPDF()" class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-semibold rounded-lg">
                 Exportar PDF
               </button>
             </div>
@@ -532,7 +532,7 @@
                 <input id="meta-mensal" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
               </div>
             </div>
-            <button onclick="saveMetas()" class="mt-4 px-4 py-2 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
+            <button type="button" onclick="saveMetas()" class="mt-4 px-4 py-2 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
               Salvar Metas
             </button>
           </div>
@@ -540,7 +540,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-5">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-bold text-slate-900">Usuários e Permissões</h3>
-              <button onclick="openUserModal()" class="px-3.5 py-1.5 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
+              <button type="button" onclick="openUserModal()" class="px-3.5 py-1.5 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">
                 + Novo Usuário
               </button>
             </div>
@@ -565,7 +565,7 @@
             <div class="flex gap-2 mb-3">
               <input id="new-ofensor-input" type="text" placeholder="Adicionar novo ofensor..."
                 class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-              <button onclick="addOfensorOption()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg">Adicionar</button>
+              <button type="button" onclick="addOfensorOption()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg">Adicionar</button>
             </div>
             <div id="master-ofensores-list" class="flex flex-wrap gap-2"></div>
           </div>
@@ -580,20 +580,21 @@
     <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="mv-title" class="text-sm font-bold text-slate-900"></h3>
-        <button onclick="closeModal('modal-vistoria-action')" class="text-slate-400 hover:text-slate-600">×</button>
+        <button type="button" onclick="closeVistoriaModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">×</button>
       </div>
       <div id="mv-container-info" class="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200"></div>
       <div>
         <label id="mv-obs-label" class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
-        <textarea id="mv-obs" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+        <textarea id="mv-obs" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-[#263298] outline-none"></textarea>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Foto da Vistoria (Opcional)</label>
-        <input id="mv-photo" type="file" accept="image/*" capture="environment" onchange="handleVistoriaPhoto(event)" class="text-xs" />
+        <input id="mv-photo" type="file" accept="image/*" capture="environment" onchange="handleVistoriaPhoto(event)" class="text-xs w-full" />
       </div>
+      <div id="mv-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('modal-vistoria-action')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancelar</button>
-        <button id="mv-confirm-btn" onclick="confirmVistoriaAction()" class="px-4 py-2 text-white text-xs font-semibold rounded-lg">Confirmar</button>
+        <button type="button" onclick="closeVistoriaModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">Cancelar</button>
+        <button type="button" id="mv-confirm-btn" onclick="confirmVistoriaAction()" class="px-4 py-2 text-white text-xs font-semibold rounded-lg disabled:opacity-50">Confirmar</button>
       </div>
     </div>
   </div>
@@ -603,7 +604,7 @@
     <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="mu-title" class="text-sm font-bold text-slate-900">Usuário</h3>
-        <button onclick="closeModal('modal-user')" class="text-slate-400 hover:text-slate-600">×</button>
+        <button type="button" onclick="closeModal('modal-user')" class="text-slate-400 hover:text-slate-600">×</button>
       </div>
       <form id="user-form" class="space-y-3">
         <input type="hidden" id="mu-id" />
@@ -693,8 +694,10 @@ let baixaTab = "Aprovado";
 let pendingPhotoNum = null;
 let pendingPhotoServ = null;
 let pendingVistoriaPhoto = null;
+let pendingVistoriaPhotoPromise = null;
 let vistoriaActionCtx = null;
 let syncTimer = null;
+let ocrWorkerPromise = null;
 let charts = { meta: null, cls: null, armadorCls: null };
 
 /* ======================== CAMADA POWER AUTOMATE / SHAREPOINT ======================== */
@@ -709,7 +712,7 @@ function spVal(v) {
 }
 
 function stripBase64Header(dataUrl) {
-  if (!dataUrl || !dataUrl.startsWith("data:")) return "";
+  if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return "";
   return dataUrl.split(",")[1] || "";
 }
 
@@ -723,20 +726,34 @@ async function callPowerAutomate(url, payload) {
       ...payload
     })
   });
-  if (!res.ok) throw new Error(`Falha Power Automate (HTTP ${res.status})`);
   const txt = await res.text();
-  return txt ? JSON.parse(txt) : { ok: true };
+  if (!res.ok) {
+    let detail = "";
+    try {
+      const errObj = JSON.parse(txt);
+      detail = errObj?.error?.message || errObj?.message || "";
+    } catch {
+      detail = (txt || "").trim().slice(0, 140);
+    }
+    throw new Error(`HTTP ${res.status}${detail ? " — " + detail : ""}`);
+  }
+  if (!txt) return { ok: true };
+  try {
+    return JSON.parse(txt);
+  } catch {
+    return { ok: true, raw: txt };
+  }
 }
 
 function normalizeSharePointPayload(data) {
   if (Array.isArray(data.users) && data.users.length) {
     state.users = data.users.map(u => ({
-      spItemId: u.ID || u.spItemId || null,
-      id: u.UserId || u.id || `u_${u.ID}`,
+      spItemId: u.ID ? Number(u.ID) : (u.spItemId ? Number(u.spItemId) : null),
+      id: String(u.UserId || u.id || `u_${u.ID}`),
       name: u.Title || u.name || "",
       email: String(u.Email ?? u.email ?? "").trim().toLowerCase(),
       password: String(u.Senha ?? u.password ?? "").trim(),
-      role: spVal(u.Perfil) || u.role || "bm",
+      role: (spVal(u.Perfil) || u.role || "bm").toLowerCase().trim(),
       active: u.Ativo !== undefined ? Boolean(u.Ativo) : Boolean(u.active ?? true)
     }));
   }
@@ -744,11 +761,13 @@ function normalizeSharePointPayload(data) {
   if (Array.isArray(data.records)) {
     state.records = data.records.map(r => {
       const createdAt = r.DataRegistro || r.createdAt || r.Created || "";
+      const rawId = r.ID ?? r.spItemId ?? null;
+      const spItemId = rawId !== null && rawId !== "" && Number.isFinite(Number(rawId)) ? Number(rawId) : null;
       return {
-        spItemId: r.ID || r.spItemId || null,
-        id: r.RecordId || r.id || `rec_${r.ID}`,
-        container: (r.Title || r.container || "").toUpperCase(),
-        armador: spVal(r.Armador) || r.armador || "Não informado",
+        spItemId,
+        id: String(r.RecordId || r.id || `rec_${spItemId ?? Date.now()}`),
+        container: String(r.Title || r.container || "").toUpperCase(),
+        armador: spVal(r.Armador) || r.armador || "",
         tipo: spVal(r.Tipo) || r.tipo || "40HC",
         classificacao: spVal(r.Classificacao) || r.classificacao || "Carga Geral",
         processo: spVal(r.Processo) || r.processo || "BM Reparos",
@@ -799,8 +818,8 @@ function normalizeSharePointPayload(data) {
 
   if (Array.isArray(data.signals)) {
     state.signals = data.signals.map(s => ({
-      spItemId: s.ID || s.spItemId || null,
-      id: s.SignalId || s.id || `sig_${s.ID}`,
+      spItemId: s.ID ? Number(s.ID) : (s.spItemId ? Number(s.spItemId) : null),
+      id: String(s.SignalId || s.id || `sig_${s.ID}`),
       processo: s.Title || s.processo || "",
       user: s.Usuario || s.user || "",
       count: Number(s.Quantidade ?? s.count ?? 0),
@@ -845,26 +864,44 @@ function persistLocal() {
 
 async function saveRecord(rec) {
   if (isSharePointMode()) {
+    const cleanDate = v => (v && String(v).trim() ? String(v).trim() : undefined);
+    const keepHttp = v => (v && typeof v === "string" && v.startsWith("http") ? v : undefined);
+    const spNum = Number(rec.spItemId);
+    const cleanRecord = {
+      ...rec,
+      spItemId: Number.isFinite(spNum) && spNum > 0 ? spNum : undefined,
+      armador: rec.armador && rec.armador !== "Não informado" ? rec.armador : undefined,
+      createdAt: cleanDate(rec.createdAt),
+      aprovadoAt: cleanDate(rec.aprovadoAt),
+      devolvidoAt: cleanDate(rec.devolvidoAt),
+      baixadoAt: cleanDate(rec.baixadoAt),
+      updatedAt: cleanDate(rec.updatedAt),
+      photoNum: keepHttp(rec.photoNum),
+      photoServ: keepHttp(rec.photoServ),
+      photoVistoria: keepHttp(rec.photoVistoria)
+    };
     const payload = {
       action: "saveRecord",
-      record: { ...rec, photoNum: undefined, photoServ: undefined, photoVistoria: undefined },
+      record: cleanRecord,
       files: {
         photoNumBase64: stripBase64Header(rec.photoNum),
-        photoNumName: rec.photoNum && rec.photoNum.startsWith("data:") ? `${rec.container}_num_${Date.now()}.jpg` : "",
+        photoNumName: rec.photoNum && typeof rec.photoNum === "string" && rec.photoNum.startsWith("data:") ? `${rec.container}_num_${Date.now()}.jpg` : "",
         photoServBase64: stripBase64Header(rec.photoServ),
-        photoServName: rec.photoServ && rec.photoServ.startsWith("data:") ? `${rec.container}_serv_${Date.now()}.jpg` : "",
+        photoServName: rec.photoServ && typeof rec.photoServ === "string" && rec.photoServ.startsWith("data:") ? `${rec.container}_serv_${Date.now()}.jpg` : "",
         photoVistoriaBase64: stripBase64Header(rec.photoVistoria),
-        photoVistoriaName: rec.photoVistoria && rec.photoVistoria.startsWith("data:") ? `${rec.container}_vist_${Date.now()}.jpg` : ""
+        photoVistoriaName: rec.photoVistoria && typeof rec.photoVistoria === "string" && rec.photoVistoria.startsWith("data:") ? `${rec.container}_vist_${Date.now()}.jpg` : ""
       }
     };
     const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, payload);
-    if (resp && resp.spItemId) rec.spItemId = resp.spItemId;
+    if (resp && resp.spItemId && Number.isFinite(Number(resp.spItemId)) && Number(resp.spItemId) > 0) {
+      rec.spItemId = Number(resp.spItemId);
+    }
     if (resp && resp.photoNumUrl) rec.photoNum = resp.photoNumUrl;
     if (resp && resp.photoServUrl) rec.photoServ = resp.photoServUrl;
     if (resp && resp.photoVistoriaUrl) rec.photoVistoria = resp.photoVistoriaUrl;
   }
 
-  const idx = state.records.findIndex(r => r.id === rec.id);
+  const idx = state.records.findIndex(r => String(r.id) === String(rec.id));
   if (idx >= 0) state.records[idx] = rec; else state.records.unshift(rec);
   persistLocal();
 }
@@ -872,9 +909,9 @@ async function saveRecord(rec) {
 async function saveUser(u) {
   if (isSharePointMode()) {
     const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "saveUser", user: u });
-    if (resp && resp.spItemId) u.spItemId = resp.spItemId;
+    if (resp && resp.spItemId) u.spItemId = Number(resp.spItemId) || resp.spItemId;
   }
-  const idx = state.users.findIndex(x => x.id === u.id);
+  const idx = state.users.findIndex(x => String(x.id) === String(u.id));
   if (idx >= 0) state.users[idx] = u; else state.users.push(u);
   persistLocal();
 }
@@ -889,20 +926,25 @@ async function saveConfig() {
 async function saveSignal(sig) {
   if (isSharePointMode()) {
     const resp = await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "saveSignal", signal: sig });
-    if (resp && resp.spItemId) sig.spItemId = resp.spItemId;
+    if (resp && resp.spItemId) sig.spItemId = Number(resp.spItemId) || resp.spItemId;
   }
   state.signals.unshift(sig);
   persistLocal();
 }
 
 async function dismissSignal(id) {
-  const sig = state.signals.find(s => s.id === id);
-  if (isSharePointMode() && sig) {
-    await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "dismissSignal", id, spItemId: sig.spItemId || null });
+  const sig = state.signals.find(s => String(s.id) === String(id));
+  try {
+    if (isSharePointMode() && sig) {
+      await callPowerAutomate(POWER_AUTOMATE_CONFIG.writeUrl, { action: "dismissSignal", id, spItemId: sig.spItemId || null });
+    }
+    state.signals = state.signals.filter(s => String(s.id) !== String(id));
+    persistLocal();
+    renderVistoriaView();
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao encerrar sinalização (${err.message}).`, "error");
   }
-  state.signals = state.signals.filter(s => s.id !== id);
-  persistLocal();
-  renderVistoriaView();
 }
 
 /* ======================== AUTENTICAÇÃO E RBAC ======================== */
@@ -989,7 +1031,7 @@ function buildSidebar() {
   const allowed = allowedViews(currentUser.role);
   const nav = document.getElementById("sidebar-nav");
   nav.innerHTML = MENU_ITEMS.filter(m => allowed.includes(m.id)).map(m => `
-    <button onclick="navigateTo('${m.id}')" data-nav="${m.id}"
+    <button type="button" onclick="navigateTo('${m.id}')" data-nav="${m.id}"
       class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 transition">
       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="${m.icon}"/>
@@ -1034,37 +1076,45 @@ function toggleMobileSidebar(open) {
   bd.classList.toggle("hidden", !open);
 }
 
-/* ======================== ISO 6346 & OCR LOCAL (TESSERACT.JS) ======================== */
-function validateISO6346(code) {
-  const c = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (!/^[A-Z]{4}\d{7}$/.test(c)) return { validFormat: false, validDigit: false, expected: null };
-  const letterValues = {};
+/* ======================== ISO 6346 & OCR LOCAL (HORIZONTAL + VERTICAL) ======================== */
+const ISO_LETTER_VALUES = (() => {
+  const map = {};
   let val = 10;
   for (let i = 0; i < 26; i++) {
     if (val % 11 === 0) val++;
-    letterValues[String.fromCharCode(65 + i)] = val++;
+    map[String.fromCharCode(65 + i)] = val++;
   }
+  return map;
+})();
+
+function getISO6346CheckDigit(tenChars) {
   let sum = 0;
   for (let i = 0; i < 10; i++) {
-    const ch = c[i];
-    const num = i < 4 ? letterValues[ch] : parseInt(ch, 10);
+    const ch = tenChars[i];
+    const num = i < 4 ? ISO_LETTER_VALUES[ch] : parseInt(ch, 10);
     sum += num * Math.pow(2, i);
   }
   const rem = sum % 11;
-  const expected = rem === 10 ? 0 : rem;
+  return rem === 10 ? 0 : rem;
+}
+
+function validateISO6346(code) {
+  const c = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^[A-Z]{4}\d{7}$/.test(c)) return { validFormat: false, validDigit: false, expected: null };
+  const expected = getISO6346CheckDigit(c.slice(0, 10));
   return { validFormat: true, validDigit: expected === parseInt(c[10], 10), expected };
 }
 
-function compressImage(file, maxW = 900, quality = 0.7) {
+function compressImage(file, maxW = 1200, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxW / img.width);
+        const scale = Math.min(1, maxW / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
@@ -1079,7 +1129,7 @@ function compressImage(file, maxW = 900, quality = 0.7) {
 async function handleNumPhoto(e) {
   const file = e.target.files[0];
   if (!file) return;
-  pendingPhotoNum = await compressImage(file);
+  pendingPhotoNum = await compressImage(file, 1200, 0.78);
   const img = document.getElementById("foto-num-preview");
   img.src = pendingPhotoNum;
   img.classList.remove("hidden");
@@ -1091,13 +1141,224 @@ async function handleNumPhoto(e) {
 async function handleServPhoto(e) {
   const file = e.target.files[0];
   if (!file) { pendingPhotoServ = null; return; }
-  pendingPhotoServ = await compressImage(file);
+  pendingPhotoServ = await compressImage(file, 900, 0.72);
 }
 
-async function handleVistoriaPhoto(e) {
+function handleVistoriaPhoto(e) {
   const file = e.target.files[0];
-  if (!file) { pendingVistoriaPhoto = null; return; }
-  pendingVistoriaPhoto = await compressImage(file);
+  if (!file) {
+    pendingVistoriaPhoto = null;
+    pendingVistoriaPhotoPromise = null;
+    return;
+  }
+  pendingVistoriaPhotoPromise = compressImage(file, 900, 0.72)
+    .then(dataUrl => { pendingVistoriaPhoto = dataUrl; return dataUrl; })
+    .catch(err => { console.error(err); pendingVistoriaPhoto = null; return null; });
+}
+
+function getOcrWorker() {
+  if (!ocrWorkerPromise) {
+    ocrWorkerPromise = Tesseract.createWorker("eng").catch(err => {
+      ocrWorkerPromise = null;
+      throw err;
+    });
+  }
+  return ocrWorkerPromise;
+}
+
+function computeOtsuThreshold(hist, total) {
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (wB === 0) continue;
+    const wF = total - wB;
+    if (wF === 0) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB;
+    const mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > maxVar) {
+      maxVar = between;
+      threshold = t;
+    }
+  }
+  return threshold;
+}
+
+function preprocessImageForOCR(dataUrl, { invert = false, binarize = false } = {}) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1100;
+      const scale = Math.min(1.4, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      const total = d.length / 4;
+      const grays = new Uint8ClampedArray(total);
+      const hist = new Uint32Array(256);
+
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        let g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        if (invert) g = 255 - g;
+        grays[p] = g;
+        hist[g]++;
+      }
+
+      let pLow = 0, pHigh = 255, acc = 0;
+      const lowCut = total * 0.03, highCut = total * 0.97;
+      for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= lowCut) { pLow = i; break; }
+      }
+      acc = 0;
+      for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= highCut) { pHigh = i; break; }
+      }
+      const range = Math.max(20, pHigh - pLow);
+
+      const stretchedHist = new Uint32Array(256);
+      for (let p = 0; p < total; p++) {
+        let v = Math.round(((grays[p] - pLow) * 255) / range);
+        v = Math.max(0, Math.min(255, v));
+        grays[p] = v;
+        stretchedHist[v]++;
+      }
+
+      const otsu = binarize ? computeOtsuThreshold(stretchedHist, total) : 128;
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        let v = grays[p];
+        if (binarize) {
+          v = v < otsu ? 0 : 255;
+        } else {
+          v = Math.max(0, Math.min(255, Math.round((v - 128) * 1.35 + 128)));
+        }
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.src = dataUrl;
+  });
+}
+
+function buildSpatialStreams(data) {
+  const streams = [];
+  if (data && data.text) streams.push(data.text);
+
+  const words = (data && Array.isArray(data.words) ? data.words : [])
+    .map(w => ({
+      text: (w.text || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
+      bbox: w.bbox
+    }))
+    .filter(w => w.text && w.bbox);
+
+  if (!words.length) return streams;
+
+  const enriched = words.map(w => ({
+    text: w.text,
+    x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1,
+    xc: (w.bbox.x0 + w.bbox.x1) / 2,
+    yc: (w.bbox.y0 + w.bbox.y1) / 2,
+    w: Math.max(1, w.bbox.x1 - w.bbox.x0),
+    h: Math.max(1, w.bbox.y1 - w.bbox.y0)
+  }));
+
+  const hLines = [];
+  [...enriched].sort((a, b) => a.yc - b.yc).forEach(item => {
+    const line = hLines.find(l => Math.abs(l.yc - item.yc) <= Math.max(l.h, item.h) * 0.75);
+    if (line) {
+      line.items.push(item);
+      line.yc = (line.yc * (line.items.length - 1) + item.yc) / line.items.length;
+      line.h = Math.max(line.h, item.h);
+    } else {
+      hLines.push({ yc: item.yc, h: item.h, items: [item] });
+    }
+  });
+  hLines.forEach(l => {
+    l.items.sort((a, b) => a.x0 - b.x0);
+    streams.push(l.items.map(i => i.text).join(""));
+  });
+
+  const vCols = [];
+  [...enriched].sort((a, b) => a.xc - b.xc).forEach(item => {
+    const col = vCols.find(c => Math.abs(c.xc - item.xc) <= Math.max(c.w, item.w) * 1.6);
+    if (col) {
+      col.items.push(item);
+      col.xc = (col.xc * (col.items.length - 1) + item.xc) / col.items.length;
+      col.w = Math.max(col.w, item.w);
+    } else {
+      vCols.push({ xc: item.xc, w: item.w, items: [item] });
+    }
+  });
+  vCols.forEach(c => {
+    c.items.sort((a, b) => a.y0 - b.y0);
+    streams.push(c.items.map(i => i.text).join(""));
+  });
+
+  streams.push([...enriched].sort((a, b) => a.y0 - b.y0).map(i => i.text).join(""));
+  return streams;
+}
+
+function extractContainerFromStreams(streams) {
+  const toLetter = { "0": "O", "1": "I", "2": "Z", "4": "A", "5": "S", "6": "G", "8": "B" };
+  const toDigit  = { "O": "0", "Q": "0", "D": "0", "U": "0", "I": "1", "L": "1", "J": "1", "Z": "2", "A": "4", "S": "5", "G": "6", "T": "7", "B": "8" };
+
+  let bestTier2 = null;
+
+  for (const raw of streams) {
+    const clean = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (clean.length < 10) continue;
+
+    for (let i = 0; i <= clean.length - 10; i++) {
+      const rawPref = clean.slice(i, i + 4);
+      const pref = rawPref.split("").map(c => toLetter[c] || c).join("");
+      if (!/^[A-Z]{3}[UJZ]$/.test(pref)) continue;
+
+      for (let gap = 0; gap <= 2; gap++) {
+        const dStart = i + 4 + gap;
+        if (dStart + 7 > clean.length) break;
+        const rawDig7 = clean.slice(dStart, dStart + 7);
+        const dig7 = rawDig7.split("").map(c => toDigit[c] || c).join("");
+        if (/^\d{7}$/.test(dig7)) {
+          const cand = pref + dig7;
+          if (validateISO6346(cand).validDigit) {
+            return { code: cand, tier: 1 };
+          }
+        }
+      }
+
+      if (!bestTier2) {
+        for (let gap = 0; gap <= 1; gap++) {
+          const dStart = i + 4 + gap;
+          if (dStart + 6 > clean.length) break;
+          const rawDig6 = clean.slice(dStart, dStart + 6);
+          let conversions = 0;
+          const dig6 = rawDig6.split("").map(c => {
+            if (/\d/.test(c)) return c;
+            if (toDigit[c]) { conversions++; return toDigit[c]; }
+            return c;
+          }).join("");
+          if (/^\d{6}$/.test(dig6) && conversions <= 1) {
+            const dv = getISO6346CheckDigit(pref + dig6);
+            bestTier2 = pref + dig6 + dv;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  return bestTier2 ? { code: bestTier2, tier: 2 } : null;
 }
 
 async function runOCR() {
@@ -1105,26 +1366,60 @@ async function runOCR() {
   const statusEl = document.getElementById("ocr-status");
   const btn = document.getElementById("btn-ocr");
   btn.disabled = true;
-  statusEl.textContent = "Lendo numeração no navegador (OCR local)...";
-  let worker = null;
+  statusEl.textContent = "Iniciando OCR local (horizontal e vertical)...";
+
   try {
-    worker = await Tesseract.createWorker("eng");
-    await worker.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" });
-    const { data: { text } } = await worker.recognize(pendingPhotoNum);
-    const cleaned = (text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const match = cleaned.match(/[A-Z]{4}\d{7}/);
-    if (match) {
-      document.getElementById("inp-container").value = match[0];
+    const worker = await getOcrWorker();
+    const passes = [
+      { opts: { invert: false, binarize: false }, psm: "11", label: "fundo claro" },
+      { opts: { invert: true,  binarize: false }, psm: "11", label: "fundo escuro" },
+      { opts: { invert: false, binarize: true  }, psm: "6",  label: "alto contraste claro" },
+      { opts: { invert: true,  binarize: true  }, psm: "6",  label: "alto contraste escuro" }
+    ];
+
+    let tier1Hit = null;
+    let tier2Hit = null;
+    let bestRaw = "";
+
+    for (const step of passes) {
+      statusEl.textContent = `Analisando imagem (${step.label})...`;
+      const processed = await preprocessImageForOCR(pendingPhotoNum, step.opts);
+      await worker.setParameters({
+        tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+        tessedit_pageseg_mode: step.psm
+      });
+      const { data } = await worker.recognize(processed);
+      const raw = (data.text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (raw.length > bestRaw.length) bestRaw = raw;
+
+      const streams = buildSpatialStreams(data);
+      const res = extractContainerFromStreams(streams);
+      if (res && res.tier === 1) {
+        tier1Hit = res.code;
+        break;
+      }
+      if (res && res.tier === 2 && !tier2Hit) {
+        tier2Hit = res.code;
+      }
+    }
+
+    const finalCode = tier1Hit || tier2Hit;
+    if (finalCode) {
+      document.getElementById("inp-container").value = finalCode;
       onContainerInput();
-      statusEl.textContent = `OCR detectou: ${match[0]} — confira ou corrija abaixo.`;
+      statusEl.textContent = tier1Hit
+        ? `OCR detectou: ${finalCode} (ISO 6346 verificado) — confira abaixo.`
+        : `OCR detectou: ${finalCode} (DV calculado pela ISO 6346) — confira abaixo.`;
     } else {
-      statusEl.textContent = "Numeração não identificada automaticamente. Digite o número manualmente.";
+      statusEl.textContent = bestRaw
+        ? `Leitura parcial (${bestRaw.slice(0, 16)}). Enquadre os 11 dígitos completos ou digite manualmente.`
+        : "Numeração não identificada automaticamente. Enquadre mais próximo ou digite manualmente.";
     }
   } catch (err) {
     console.error(err);
+    ocrWorkerPromise = null;
     statusEl.textContent = "Falha na leitura OCR local. Digite o número manualmente.";
   } finally {
-    if (worker) await worker.terminate();
     btn.disabled = false;
   }
 }
@@ -1226,7 +1521,7 @@ document.getElementById("apontamento-form").addEventListener("submit", async e =
     renderApontamentoList();
   } catch (err) {
     console.error(err);
-    toast("Erro ao gravar registro no SharePoint.", "error");
+    toast(`Erro ao gravar registro (${err.message}).`, "error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Registrar Concluído";
@@ -1245,8 +1540,9 @@ async function signalBatchReady() {
       at: new Date().toISOString()
     });
     toast(`Vistoria ATR sinalizada (${proc} — ${pendingCount} pendente(s)).`, "success");
-  } catch {
-    toast("Erro ao enviar sinalização.", "error");
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao enviar sinalização (${err.message}).`, "error");
   }
 }
 
@@ -1276,21 +1572,25 @@ function renderApontamentoList() {
         ${r.status === "Devolvido" && r.devolucaoMotivo ? `<div class="text-[11px] text-red-700 bg-red-50 px-2 py-1 rounded">Devolvido: ${r.devolucaoMotivo}</div>` : ""}
       </div>
       <div class="flex items-center gap-1.5">
-        ${r.photoNum ? `<button onclick="viewPhoto('${r.id}','photoNum')" class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 rounded">Foto</button>` : ""}
-        ${r.status === "Devolvido" ? `<button onclick="resubmitRecord('${r.id}')" class="px-2.5 py-1 text-[11px] bg-[#263298] text-white font-semibold rounded">Reenviar</button>` : ""}
+        ${r.photoNum ? `<button type="button" onclick="viewPhoto('${r.id}','photoNum')" class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 rounded">Foto</button>` : ""}
+        ${r.status === "Devolvido" ? `<button type="button" onclick="resubmitRecord('${r.id}')" class="px-2.5 py-1 text-[11px] bg-[#263298] text-white font-semibold rounded">Reenviar</button>` : ""}
       </div>
     </div>
   `).join("");
 }
 
 async function resubmitRecord(id) {
-  const rec = state.records.find(r => r.id === id);
+  const rec = state.records.find(r => String(r.id) === String(id));
   if (!rec) return;
-  rec.status = "Concluído";
-  rec.updatedAt = new Date().toISOString();
-  await saveRecord(rec);
-  toast(`Container ${rec.container} reenviado para Vistoria ATR.`, "success");
-  renderApontamentoList();
+  const updated = { ...rec, status: "Concluído", updatedAt: new Date().toISOString() };
+  try {
+    await saveRecord(updated);
+    toast(`Container ${updated.container} reenviado para Vistoria ATR.`, "success");
+    renderApontamentoList();
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao reenviar container (${err.message}).`, "error");
+  }
 }
 
 /* ======================== 3. VISTORIA ATR ======================== */
@@ -1301,7 +1601,7 @@ function renderVistoriaView() {
       <div class="text-xs text-amber-950">
         <strong>Lote sinalizado para vistoria:</strong> ${s.processo} (${s.count} unidades pendentes) — sinalizado por ${s.user} em ${formatDateTime(s.at)}
       </div>
-      <button onclick="dismissSignal('${s.id}')" class="px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-semibold rounded">Ciente</button>
+      <button type="button" onclick="dismissSignal('${s.id}')" class="px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-semibold rounded">Ciente</button>
     </div>
   `).join("");
 
@@ -1342,13 +1642,13 @@ function renderVistoriaView() {
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <div class="flex gap-1.5">
-          ${r.photoNum ? `<button onclick="viewPhoto('${r.id}','photoNum')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Nº</button>` : ""}
-          ${r.photoServ ? `<button onclick="viewPhoto('${r.id}','photoServ')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Serviço</button>` : ""}
+          ${r.photoNum ? `<button type="button" onclick="viewPhoto('${r.id}','photoNum')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Nº</button>` : ""}
+          ${r.photoServ ? `<button type="button" onclick="viewPhoto('${r.id}','photoServ')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-xs rounded">Foto Serviço</button>` : ""}
         </div>
         ${r.status === "Concluído" ? `
           <div class="flex gap-2">
-            <button onclick="openVistoriaModal('${r.id}','devolver')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Devolver</button>
-            <button onclick="openVistoriaModal('${r.id}','aprovar')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Aprovar</button>
+            <button type="button" onclick="openVistoriaModal('${r.id}','devolver')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Devolver</button>
+            <button type="button" onclick="openVistoriaModal('${r.id}','aprovar')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Aprovar</button>
           </div>
         ` : ""}
       </div>
@@ -1356,25 +1656,47 @@ function renderVistoriaView() {
   `).join("");
 }
 
-function openVistoriaModal(id, action) {
-  const rec = state.records.find(r => r.id === id);
-  if (!rec) return;
-  vistoriaActionCtx = { id, action };
+function showVistoriaError(msg) {
+  const el = document.getElementById("mv-error");
+  if (!msg) {
+    el.textContent = "";
+    el.classList.add("hidden");
+  } else {
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+}
+
+function closeVistoriaModal() {
+  vistoriaActionCtx = null;
   pendingVistoriaPhoto = null;
+  pendingVistoriaPhotoPromise = null;
+  showVistoriaError("");
+  closeModal("modal-vistoria-action");
+}
+
+function openVistoriaModal(id, action) {
+  const rec = state.records.find(r => String(r.id) === String(id));
+  if (!rec) return toast("Registro não encontrado. Clique em Atualizar e tente novamente.", "error");
+  vistoriaActionCtx = { id: String(rec.id), action };
+  pendingVistoriaPhoto = null;
+  pendingVistoriaPhotoPromise = null;
+  showVistoriaError("");
   document.getElementById("mv-obs").value = "";
   document.getElementById("mv-photo").value = "";
   document.getElementById("mv-container-info").innerHTML = `<strong>${rec.container}</strong> (${rec.armador || "-"}) — ${rec.processo} • ${rec.tipo} / ${rec.classificacao}`;
 
   const btn = document.getElementById("mv-confirm-btn");
+  btn.disabled = false;
   if (action === "aprovar") {
     document.getElementById("mv-title").textContent = "Aprovar na Vistoria ATR";
     document.getElementById("mv-obs-label").textContent = "Observações da Vistoria (Opcional)";
-    btn.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg";
+    btn.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50";
     btn.textContent = "Confirmar Aprovação";
   } else {
     document.getElementById("mv-title").textContent = "Devolver Container";
     document.getElementById("mv-obs-label").textContent = "Justificativa da Devolução *";
-    btn.className = "px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg";
+    btn.className = "px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50";
     btn.textContent = "Confirmar Devolução";
   }
   document.getElementById("modal-vistoria-action").classList.remove("hidden");
@@ -1382,30 +1704,58 @@ function openVistoriaModal(id, action) {
 
 async function confirmVistoriaAction() {
   if (!vistoriaActionCtx) return;
+  showVistoriaError("");
   const { id, action } = vistoriaActionCtx;
   const obs = document.getElementById("mv-obs").value.trim();
-  if (action === "devolver" && !obs) return toast("Informe a justificativa obrigatória para devolução.", "error");
-
-  const rec = state.records.find(r => r.id === id);
-  if (!rec) return;
-
-  if (action === "aprovar") {
-    rec.status = "Aprovado";
-    rec.aprovador = currentUser.name;
-    rec.aprovadoAt = new Date().toISOString();
-    rec.vistoriaObs = obs;
-  } else {
-    rec.status = "Devolvido";
-    rec.devolvidoPor = currentUser.name;
-    rec.devolvidoAt = new Date().toISOString();
-    rec.devolucaoMotivo = obs;
+  if (action === "devolver" && !obs) {
+    showVistoriaError("Informe a justificativa obrigatória para devolução.");
+    document.getElementById("mv-obs").focus();
+    return;
   }
-  if (pendingVistoriaPhoto) rec.photoVistoria = pendingVistoriaPhoto;
 
-  await saveRecord(rec);
-  closeModal("modal-vistoria-action");
-  toast(action === "aprovar" ? `Container ${rec.container} aprovado e liberado para Baixa Manual.` : `Container ${rec.container} devolvido.`, "success");
-  renderVistoriaView();
+  const rec = state.records.find(r => String(r.id) === String(id));
+  if (!rec) {
+    showVistoriaError("Registro não localizado na fila atual. Feche o modal e clique em Atualizar.");
+    return;
+  }
+
+  const btn = document.getElementById("mv-confirm-btn");
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Salvando...";
+
+  try {
+    if (pendingVistoriaPhotoPromise) {
+      await pendingVistoriaPhotoPromise;
+    }
+
+    const updated = { ...rec };
+    if (action === "aprovar") {
+      updated.status = "Aprovado";
+      updated.aprovador = currentUser.name;
+      updated.aprovadoAt = new Date().toISOString();
+      updated.vistoriaObs = obs;
+    } else {
+      updated.status = "Devolvido";
+      updated.devolvidoPor = currentUser.name;
+      updated.devolvidoAt = new Date().toISOString();
+      updated.devolucaoMotivo = obs;
+    }
+    if (pendingVistoriaPhoto) updated.photoVistoria = pendingVistoriaPhoto;
+
+    await saveRecord(updated);
+    closeVistoriaModal();
+    toast(action === "aprovar" ? `Container ${updated.container} aprovado e liberado para Baixa Manual.` : `Container ${updated.container} devolvido.`, "success");
+    renderVistoriaView();
+  } catch (err) {
+    console.error("Erro na Vistoria ATR:", err);
+    const msg = `Erro ao salvar no SharePoint (${err.message}).`;
+    showVistoriaError(msg);
+    toast(msg, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
 }
 
 /* ======================== 4. BAIXA MANUAL ======================== */
@@ -1436,7 +1786,7 @@ function renderBaixaView() {
       <td class="px-4 py-3 font-mono font-bold text-slate-900">
         <div class="flex items-center gap-2">
           <span>${r.container}</span>
-          <button onclick="copyText('${r.container}')" title="Copiar número" class="text-[10px] px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">Copiar</button>
+          <button type="button" onclick="copyText('${r.container}')" title="Copiar número" class="text-[10px] px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">Copiar</button>
         </div>
       </td>
       <td class="px-4 py-3 font-semibold text-slate-700">${r.armador || "-"}</td>
@@ -1447,7 +1797,7 @@ function renderBaixaView() {
       <td class="px-4 py-3">${statusBadge(r.status)}</td>
       <td class="px-4 py-3 text-right">
         ${r.status === "Aprovado"
-          ? `<button onclick="markAsBaixado('${r.id}')" class="px-3 py-1.5 bg-[#263298] hover:bg-[#1e277a] text-white text-xs font-semibold rounded-lg">Marcar Baixado</button>`
+          ? `<button type="button" onclick="markAsBaixado('${r.id}', this)" class="px-3 py-1.5 bg-[#263298] hover:bg-[#1e277a] disabled:opacity-50 text-white text-xs font-semibold rounded-lg">Marcar Baixado</button>`
           : `<span class="text-[11px] text-slate-500">${r.baixadoPor || ""} • ${formatDateTime(r.baixadoAt)}</span>`
         }
       </td>
@@ -1455,15 +1805,25 @@ function renderBaixaView() {
   `).join("");
 }
 
-async function markAsBaixado(id) {
-  const rec = state.records.find(r => r.id === id);
+async function markAsBaixado(id, btnEl) {
+  const rec = state.records.find(r => String(r.id) === String(id));
   if (!rec) return;
-  rec.status = "Baixado";
-  rec.baixadoPor = currentUser.name;
-  rec.baixadoAt = new Date().toISOString();
-  await saveRecord(rec);
-  toast(`Container ${rec.container} marcado como Baixado.`, "success");
-  renderBaixaView();
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Salvando..."; }
+  const updated = {
+    ...rec,
+    status: "Baixado",
+    baixadoPor: currentUser.name,
+    baixadoAt: new Date().toISOString()
+  };
+  try {
+    await saveRecord(updated);
+    toast(`Container ${updated.container} marcado como Baixado.`, "success");
+    renderBaixaView();
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao dar baixa (${err.message}).`, "error");
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Marcar Baixado"; }
+  }
 }
 
 /* ======================== 1. PAINEL KPIs ======================== */
@@ -1751,8 +2111,8 @@ function renderMasterView() {
       <td class="px-3 py-2.5">${ROLE_META[u.role].label}</td>
       <td class="px-3 py-2.5">${u.active ? '<span class="badge bg-emerald-50 text-emerald-700">Ativo</span>' : '<span class="badge bg-red-50 text-red-700">Revogado</span>'}</td>
       <td class="px-3 py-2.5 text-right space-x-2">
-        <button onclick="openUserModal('${u.id}')" class="text-[#263298] font-semibold">Editar</button>
-        <button onclick="toggleUserActive('${u.id}')" class="text-slate-600 font-semibold">${u.active ? "Revogar" : "Ativar"}</button>
+        <button type="button" onclick="openUserModal('${u.id}')" class="text-[#263298] font-semibold">Editar</button>
+        <button type="button" onclick="toggleUserActive('${u.id}')" class="text-slate-600 font-semibold">${u.active ? "Revogar" : "Ativar"}</button>
       </td>
     </tr>
   `).join("");
@@ -1760,7 +2120,7 @@ function renderMasterView() {
   document.getElementById("master-ofensores-list").innerHTML = state.config.ofensores.map((o, i) => `
     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 rounded-full text-xs">
       ${o}
-      <button onclick="removeOfensorOption(${i})" class="text-red-500 font-bold">×</button>
+      <button type="button" onclick="removeOfensorOption(${i})" class="text-red-500 font-bold">×</button>
     </span>
   `).join("");
 }
@@ -1775,7 +2135,7 @@ async function saveMetas() {
 }
 
 function openUserModal(id = null) {
-  const u = id ? state.users.find(x => x.id === id) : null;
+  const u = id ? state.users.find(x => String(x.id) === String(id)) : null;
   document.getElementById("mu-title").textContent = u ? "Editar Usuário" : "Novo Usuário";
   document.getElementById("mu-id").value = u ? u.id : "";
   document.getElementById("mu-name").value = u ? u.name : "";
@@ -1788,27 +2148,37 @@ function openUserModal(id = null) {
 document.getElementById("user-form").addEventListener("submit", async e => {
   e.preventDefault();
   const id = document.getElementById("mu-id").value || ("u_" + Date.now());
-  const existing = state.users.find(x => x.id === id);
-  await saveUser({
-    id,
-    spItemId: existing ? existing.spItemId : undefined,
-    name: document.getElementById("mu-name").value.trim(),
-    email: document.getElementById("mu-email").value.trim().toLowerCase(),
-    password: document.getElementById("mu-password").value.trim(),
-    role: document.getElementById("mu-role").value,
-    active: existing ? existing.active : true
-  });
-  closeModal("modal-user");
-  toast("Usuário salvo.", "success");
-  renderMasterView();
+  const existing = state.users.find(x => String(x.id) === String(id));
+  try {
+    await saveUser({
+      id,
+      spItemId: existing ? existing.spItemId : undefined,
+      name: document.getElementById("mu-name").value.trim(),
+      email: document.getElementById("mu-email").value.trim().toLowerCase(),
+      password: document.getElementById("mu-password").value.trim(),
+      role: document.getElementById("mu-role").value,
+      active: existing ? existing.active : true
+    });
+    closeModal("modal-user");
+    toast("Usuário salvo.", "success");
+    renderMasterView();
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao salvar usuário (${err.message}).`, "error");
+  }
 });
 
 async function toggleUserActive(id) {
-  const u = state.users.find(x => x.id === id);
-  if (!u || u.id === currentUser.id) return toast("Não é possível revogar o próprio acesso.", "error");
-  u.active = !u.active;
-  await saveUser(u);
-  renderMasterView();
+  const u = state.users.find(x => String(x.id) === String(id));
+  if (!u || String(u.id) === String(currentUser.id)) return toast("Não é possível revogar o próprio acesso.", "error");
+  const updated = { ...u, active: !u.active };
+  try {
+    await saveUser(updated);
+    renderMasterView();
+  } catch (err) {
+    console.error(err);
+    toast(`Erro ao atualizar status do usuário (${err.message}).`, "error");
+  }
 }
 
 async function addOfensorOption() {
@@ -1845,7 +2215,7 @@ function formatDateTime(iso) {
 }
 
 function viewPhoto(recId, field) {
-  const r = state.records.find(x => x.id === recId);
+  const r = state.records.find(x => String(x.id) === String(recId));
   if (!r || !r[field]) return;
   if (r[field].startsWith("http")) {
     window.open(r[field], "_blank", "noopener");
@@ -1870,7 +2240,7 @@ function toast(msg, type = "info") {
   div.className = `${colors[type] || colors.info} text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg`;
   div.textContent = msg;
   document.getElementById("toast-container").appendChild(div);
-  setTimeout(() => div.remove(), 3200);
+  setTimeout(() => div.remove(), 3800);
 }
 
 initStore();
