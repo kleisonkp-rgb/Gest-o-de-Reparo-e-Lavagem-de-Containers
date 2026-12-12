@@ -262,15 +262,6 @@
               <h3 class="text-sm font-bold text-slate-900 mb-4">Novo Registro de Container</h3>
               <form id="apontamento-form" class="space-y-4">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto da Numeração *</label>
-                  <label class="block cursor-pointer border-2 border-dashed border-slate-300 hover:border-[#263298] rounded-lg p-3 text-center text-xs text-slate-600 transition">
-                    <input id="foto-num-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNumPhoto(event)" />
-                    <span id="foto-num-label">Tirar foto ou selecionar imagem</span>
-                  </label>
-                  <img id="foto-num-preview" class="hidden mt-2 max-h-48 w-full object-contain bg-slate-100 rounded-lg border border-slate-200" />
-                </div>
-
-                <div>
                   <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Número do Container *</label>
                   <input id="inp-container" type="text" maxlength="11" required placeholder="EX: MSCU1234567"
                     oninput="onContainerInput()"
@@ -682,7 +673,6 @@ let state = { users: [], records: [], signals: [], config: structuredClone(DEFAU
 let currentUser = null;
 let currentView = "kpi";
 let baixaTab = "Aprovado";
-let pendingPhotoNum = null;
 let pendingPhotoServ = null;
 let pendingVistoriaPhoto = null;
 let pendingVistoriaPhotoPromise = null;
@@ -1116,16 +1106,6 @@ function compressImage(file, maxW = 1000, quality = 0.75) {
   });
 }
 
-async function handleNumPhoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  pendingPhotoNum = await compressImage(file, 1000, 0.75);
-  const img = document.getElementById("foto-num-preview");
-  img.src = pendingPhotoNum;
-  img.classList.remove("hidden");
-  document.getElementById("foto-num-label").textContent = "Foto carregada (clique para trocar)";
-}
-
 async function handleServPhoto(e) {
   const file = e.target.files[0];
   if (!file) { pendingPhotoServ = null; return; }
@@ -1217,7 +1197,7 @@ document.getElementById("apontamento-form").addEventListener("submit", async e =
       servico: processo === "Lavagem ATR" ? "Lavagem" : "Reparo",
       status: "Concluído",
       obs: document.getElementById("inp-obs").value.trim(),
-      photoNum: pendingPhotoNum,
+      photoNum: "",
       photoServ: pendingPhotoServ,
       ofensor: hasOf ? document.getElementById("inp-ofensor").value : "",
       ofensorMotivo: hasOf ? document.getElementById("inp-ofensor-motivo").value.trim() : "",
@@ -1230,10 +1210,7 @@ document.getElementById("apontamento-form").addEventListener("submit", async e =
     await saveRecord(rec);
     toast(`Container ${code} (${armador}) registrado como Concluído.`, "success");
     e.target.reset();
-    pendingPhotoNum = null;
     pendingPhotoServ = null;
-    document.getElementById("foto-num-preview").classList.add("hidden");
-    document.getElementById("foto-num-label").textContent = "Tirar foto ou selecionar imagem";
     document.getElementById("iso-feedback").innerHTML = "";
     document.getElementById("ofensor-fields").classList.add("hidden");
     renderApontamentoList();
@@ -1291,6 +1268,7 @@ function renderApontamentoList() {
       </div>
       <div class="flex items-center gap-1.5">
         ${r.photoNum ? `<button type="button" onclick="viewPhoto('${r.id}','photoNum')" class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 rounded">Foto</button>` : ""}
+        ${r.photoServ ? `<button type="button" onclick="viewPhoto('${r.id}','photoServ')" class="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 rounded">Foto Serviço</button>` : ""}
         ${r.status === "Devolvido" ? `<button type="button" onclick="resubmitRecord('${r.id}')" class="px-2.5 py-1 text-[11px] bg-[#263298] text-white font-semibold rounded">Reenviar</button>` : ""}
       </div>
     </div>
